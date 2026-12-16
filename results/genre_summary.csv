@@ -1,0 +1,23 @@
+genre,genre_en,authors,words,emotive_lemmas,emotional_density_pct,mean_sentiment
+Biografia e autobiografia,Biography and autobiography,4,567127,24696,4.355,0.2873
+Commedia,Comedy,2,156452,4726,3.021,0.2079
+Epica,Epic,9,445092,13942,3.132,0.1315
+Epistolografia,Epistolography,14,563073,25013,4.442,0.3831
+Favola,Fable,2,62228,2118,3.404,0.1027
+Filosofia,Philosophy,13,1941251,58691,3.023,0.3155
+Geografia,Geography,5,955648,8548,0.894,0.3696
+Gnome e epigrammi,Gnomai and epigrams,7,120616,5042,4.18,0.3157
+Lirica corale,Choral lyric,6,44068,1427,3.238,0.4113
+Lirica monodica - elegie,Elegy,7,20976,1022,4.872,0.1829
+Lirica monodica - giambi,Iambus,4,9283,213,2.295,0.1985
+Lirica monodica - melica,Monody,3,8434,131,1.553,0.4065
+Mitografia e religione,Mythography and religion,13,1053718,35041,3.325,0.3125
+Oratoria,Oratory,19,1745163,64265,3.682,0.2441
+Poesia bucolica,Bucolic poetry,3,23718,782,3.297,0.3161
+Poesia epico-didascalica,Didactic epic,6,72149,2021,2.801,0.0853
+Prosa erudita e miscellanea,Scholarship and miscellany,14,13284829,328107,2.47,0.2648
+Romanzo,Novel,8,289606,10389,3.587,0.2722
+Satira e parodia,Satire and parody,5,312779,13159,4.207,0.3075
+Scienza e tecnica,Scientific and technical writing,22,4995291,76556,1.533,0.1964
+Storiografia,Historiography,14,3852000,116870,3.034,0.2637
+Tragedia,Tragedy,4,296014,12866,4.346,0.1257

@@ -1,0 +1,26 @@
+scope,scope_en,words,words_aligned,forms_in_training_part,agreement_training_pct,forms_held_out,agreement_held_out_pct,lemmas_with_two_accents_pct
+whole corpus,Whole corpus,all words,30786274,11750000,99.9,1081174,92.0,0.1
+whole corpus,Whole corpus,with ά έ ή ί ό ύ ώ ΐ ΰ,9783993,3866950,99.8,686673,93.6,0.2
+whole corpus,Whole corpus,other words,21002281,7883050,99.9,394501,89.2,0.0
+Biografia e autobiografia,Biography and autobiography,all words,567107,222530,99.8,31313,93.8,0.1
+Commedia,Comedy,all words,144458,53124,99.1,5197,91.8,0.1
+Epica,Epic,all words,444576,228232,99.8,3176,96.7,0.1
+Epistolografia,Epistolography,all words,562878,230032,99.9,24160,90.7,0.1
+Favola,Fable,all words,62213,26539,99.9,2454,91.3,0.2
+Filosofia,Philosophy,all words,1939920,795930,100.0,73203,89.4,0.1
+Geografia,Geography,all words,953754,300465,99.7,32026,93.0,0.1
+Gnome e epigrammi,Gnomai and epigrams,all words,120601,49551,99.8,2914,94.1,0.1
+Lirica corale,Choral lyric,all words,40885,12044,99.7,751,96.9,1.2
+Lirica monodica - elegie,Elegy,all words,20700,8822,100.0,311,97.1,0.4
+Lirica monodica - giambi,Iambus,all words,8766,2333,99.8,130,88.5,0.9
+Lirica monodica - melica,Monody,all words,7619,1253,99.9,103,96.1,0.2
+Mitografia e religione,Mythography and religion,all words,1052922,400386,99.9,40246,92.3,0.1
+Oratoria,Oratory,all words,1744804,740959,99.9,78034,90.1,0.1
+Poesia bucolica,Bucolic poetry,all words,23685,9457,99.9,408,97.1,0.1
+Poesia epico-didascalica,Didactic epic,all words,72128,31558,99.9,578,95.0,0.1
+Prosa erudita e miscellanea,Scholarship and miscellany,all words,13281182,4964283,99.9,456313,92.8,0.1
+Romanzo,Novel,all words,289585,119329,99.9,11037,90.5,0.1
+Satira e parodia,Satire and parody,all words,312712,126647,99.9,13177,87.2,0.1
+Scienza e tecnica,Scientific and technical writing,all words,4990326,1737211,100.0,149740,91.8,0.1
+Storiografia,Historiography,all words,3851568,1563281,99.8,151108,91.9,0.1
+Tragedia,Tragedy,all words,293885,126034,99.8,4795,92.6,0.2

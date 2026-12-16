@@ -1,0 +1,14 @@
+{
+  "agdt": {
+    "repository": "https://github.com/PerseusDL/treebank_data.git",
+    "commit": "bf4334f0af5e13d16b04c1cccd6237e683ac6f5f",
+    "files": 33
+  },
+  "gorman": {
+    "repository": "https://github.com/perseids-publications/gorman-trees.git",
+    "commit": "83d93a554a46ff6e9a34a15a9e0be2dff270a612",
+    "files": 158
+  },
+  "min_share": 0.95,
+  "forms": 106888
+}

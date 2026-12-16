@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use the lexicon, the code or the results, please cite this repository."
+title: "Computational atlases of ancient affect: lexicon-based sentiment analysis of Ancient Greek literature by genre"
+type: software
+authors:
+  - family-names: Fassari
+    given-names: Iole
+    affiliation: University of Rome Tor Vergata
+version: 1.0.0
+date-released: 2026-11-27
+repository-code: "https://github.com/iolefassari/ancient-greek-sentiment-atlas"
+license: MIT
+keywords:
+  - Ancient Greek
+  - sentiment analysis
+  - affective lexicon
+  - computational linguistics
+  - digital classics

@@ -1,0 +1,345 @@
+# Computational atlases of ancient affect
+
+Lexicon-based sentiment analysis of Ancient Greek literature, genre by genre.
+
+What does the emotional vocabulary of each Greek literary genre look like when it is
+read at scale? This repository holds the code, the hand-built affective lexicon and
+the results of a study that puts that question to a corpus of 30.8
+million words, from Homer to the Byzantine historians.
+
+The work started as the project for the Computational Linguistics course at the
+University of Rome Tor Vergata (academic year 2024/25), under the title *Atlanti
+computazionali del sentire antico. La letteratura greca riletta attraverso la
+sentiment analysis*.
+
+> **Status, December 2026: one more run to go.** These results come from a
+> lemmatisation without Stanza's part-of-speech tagger, which the [Checks](#checks)
+> show is worth adding, and from the texts as downloaded in 2025. A final run with
+> both changes is under way; the figures below will be replaced by it.
+
+| | |
+|---|---|
+| **Corpus** | 30.8 million words · 184 author files · 22 literary genres · 8th century BCE to 12th century CE |
+| **Lexicon** | 1,271 lemmas in 45 emotion categories, each scored from −1.0 to +1.0, compiled by hand |
+| **Lemmatisation** | Stanza, preceded by a dictionary of 107,000 word forms from hand-annotated treebanks; on text it has not seen, it recognises 83% of the words whose lemma is in the lexicon |
+| **Results** | 805,625 emotive occurrences; for every genre a mean score with its 95% confidence interval |
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `atlas/` | The pipeline in four steps, `build_corpus.py`, `lemmatize.py`, `analyze.py`, `plots.py`; three checks, `evaluate.py`, `audit.py` and `robustness.py`; and the helpers `cleaning.py`, `lexicon.py`, `treebanks.py` |
+| `lexicon/` | The affective lexicon as JSON and CSV, with its own README |
+| `corpus/` | `sources.csv`, the 1,993 source pages with author and genre; `genres.csv`, the English genre labels; a README on how the genres are named. The texts themselves are not in the repository |
+| `results/` | Result tables (CSV), the record of the lemmatisation run, and figures |
+| `notebooks/` | `final_run_2026.ipynb`, which runs every step on Google Colab with a GPU; and the original Colab notebook of 2025 that the pipeline was first written in |
+| `tests/` | Checks of every step on small examples |
+
+## Method
+
+### 1. Corpus
+
+The texts come from [poesialatina.it](http://www.poesialatina.it/), an open digital
+library of Greek and Latin texts curated by Giuseppe Frappa. Authors whose works
+survive in continuous form were preferred, because sentiment analysis needs context;
+lyric poetry is included despite its fragmentary state because of its place in the
+history of the expression of feeling.
+
+Works are filed under 22 genres by function, form and intent rather than by a fixed
+taxonomy, and a work that belongs to two traditions can be filed under both.
+Plutarch's *Lives* are biography. Aristotle is split between philosophy (*Physics*,
+*On the Soul*) and technical writing (*Poetics*, *Rhetoric*). Xenophon's
+*Cyropaedia* is deliberately filed twice, under Philosophy and under Novel: it sets
+out an ideal of rule and education through a fictionalised life of Cyrus that
+anticipates the historical and philosophical novel, so its words count in both
+genres. There is one text file per author and genre, which also suits stylometry and
+topic modelling. [`corpus/README.md`](corpus/README.md) explains the English names of
+the genres.
+
+Cleaning (`atlas/cleaning.py`) lower-cases the text, removes brackets, line numbers
+and critical signs, maps the Latin and Cyrillic look-alike letters left by OCR to
+their Greek equivalents, brings the text to one Unicode normal form (NFC) and sets
+punctuation off as separate tokens.
+
+### 2. Lemmatisation
+
+The cleaned texts are lemmatised with the Ancient Greek models of
+[Stanza](https://stanfordnlp.github.io/stanza/) (version 1.15.1), in blocks
+of 200 sentences to keep memory use flat. CLTK and greCy were tried first; Stanza was
+the one that installed and loaded its models reliably in Colab. Three choices decide
+how good the lemmas are, and `atlas/evaluate.py` measures each of them (see
+[Checks](#checks)).
+
+- **One encoding.** The text reaches Stanza in Unicode normal form NFC, the form of
+  the treebank it was trained on.
+- **Known forms first.** Stanza learnt its lemmas from a treebank of 160,000 words
+  and is weak on forms it did not meet there. A dictionary is therefore consulted
+  first: 107,000 word forms to which two hand-annotated treebanks, the Ancient Greek
+  Dependency Treebank and Gorman's prose treebank, give the same lemma in at least
+  95% of their occurrences. It resolved 77% of the words of the
+  corpus; Stanza lemmatised the rest.
+- **Part of speech.** Stanza can also tag the part of speech before lemmatising (`--with-pos`); this run did not use it.
+
+### 3. Lexicon
+
+The lexicon was not derived from an existing resource. Each lemma was chosen and
+scored by hand from the dictionaries (Montanari's *Vocabolario della lingua greca*
+and the TLG), across nouns, verbs, adjectives and adverbs.
+
+- **Fine-grained categories.** 45 of them, with English labels: *melancholy*,
+  *dejection* and *sadness* are kept apart.
+- **Scores carry cultural weight, not only intensity.** φιλία (+1.0) ranks above
+  ἔρως (+0.8) because it is a civic ideal; ἀνδρεία is +1.0 while θράσος, rashness,
+  is −0.3 inside the same *courage* category.
+- **Polysemy is kept, not resolved.** 260 lemmas sit in more than one category and 35
+  of them have both positive and negative scores. αἰδώς is *admiration* (+0.7),
+  *moderation* (+0.6) and *shame* (−0.6). Its score is the mean (+0.233) and its
+  profile is the full list of categories.
+
+See [`lexicon/README.md`](lexicon/README.md) for the format.
+
+### 4. Analysis
+
+`atlas/analyze.py` reads every genre twice:
+
+- the **thermometer**: the mean lexicon score of all emotive lemmas found in the genre;
+- the **map**: the 20 most frequent emotive lemmas of the genre, each with its
+  emotional profile.
+
+It also reports emotional density (emotive lemmas per 100 words) and the frequency
+of every lemma and category in the whole corpus.
+
+`atlas/robustness.py` then asks how much weight each genre score can bear. It gives
+a 95% confidence interval, from 2,000 resamplings of blocks of about 1,000 words of
+running text; an author-balanced mean, in which every author with at least 50
+emotive occurrences counts the same; the range of the score when each author is left
+out in turn; the single lemma that moves the score most; and the scores without the
+most frequent lemmas of the corpus.
+
+## Results
+
+![Mean sentiment by literary genre](results/figures/mean_sentiment_by_genre.png)
+
+| Genre | Authors | Words | Emotive lemmas | Per 100 words | Mean sentiment | 95% interval | Author-balanced |
+|---|---:|---:|---:|---:|---:|:---:|---:|
+| Choral lyric | 6 | 44,068 | 1,427 | 3.24 | +0.411 | +0.370 to +0.456 | +0.448 |
+| Monody | 3 | 8,434 | 131 | 1.55 | +0.406 | +0.326 to +0.476 | +0.380 |
+| Epistolography | 14 | 563,073 | 25,013 | 4.44 | +0.383 | +0.370 to +0.395 | +0.318 |
+| Geography | 5 | 955,648 | 8,548 | 0.89 | +0.370 | +0.352 to +0.386 | +0.434 |
+| Bucolic poetry | 3 | 23,718 | 782 | 3.30 | +0.316 | +0.202 to +0.426 | +0.213 |
+| Gnomai and epigrams | 7 | 120,616 | 5,042 | 4.18 | +0.316 | +0.279 to +0.351 | +0.390 |
+| Philosophy | 13 | 1,941,251 | 58,691 | 3.02 | +0.316 | +0.304 to +0.327 | +0.287 |
+| Mythography and religion | 13 | 1,053,718 | 35,041 | 3.33 | +0.312 | +0.300 to +0.324 | +0.304 |
+| Satire and parody | 5 | 312,779 | 13,159 | 4.21 | +0.307 | +0.290 to +0.324 | +0.336 |
+| Biography and autobiography | 4 | 567,127 | 24,696 | 4.36 | +0.287 | +0.275 to +0.298 | +0.371 |
+| Novel | 8 | 289,606 | 10,389 | 3.59 | +0.272 | +0.251 to +0.293 | +0.257 |
+| Scholarship and miscellany | 14 | 13,284,829 | 328,107 | 2.47 | +0.265 | +0.260 to +0.269 | +0.238 |
+| Historiography | 14 | 3,852,000 | 116,870 | 3.03 | +0.264 | +0.258 to +0.269 | +0.273 |
+| Oratory | 19 | 1,745,163 | 64,265 | 3.68 | +0.244 | +0.235 to +0.253 | +0.246 |
+| Comedy | 2 | 156,452 | 4,726 | 3.02 | +0.208 | +0.178 to +0.237 | +0.209 |
+| Iambus | 4 | 9,283 | 213 | 2.29 | +0.199 | +0.108 to +0.286 | +0.202 |
+| Scientific and technical writing | 22 | 4,995,291 | 76,556 | 1.53 | +0.196 | +0.188 to +0.205 | +0.248 |
+| Elegy | 7 | 20,976 | 1,022 | 4.87 | +0.183 | +0.128 to +0.245 | +0.172 |
+| Epic | 9 | 445,092 | 13,942 | 3.13 | +0.132 | +0.109 to +0.153 | +0.158 |
+| Tragedy | 4 | 296,014 | 12,866 | 4.35 | +0.126 | +0.107 to +0.145 | +0.049 |
+| Fable | 2 | 62,228 | 2,118 | 3.40 | +0.103 | +0.062 to +0.141 | +0.125 |
+| Didactic epic | 6 | 72,149 | 2,021 | 2.80 | +0.085 | +0.023 to +0.144 | +0.085 |
+| **Whole corpus** | **184** | **30,819,515** | **805,625** | **2.61** | | | |
+
+What the figures show:
+
+- **All genres score above zero.** The lexicon has about as many negative lemmas as
+  positive ones (620 and 649), but the positive ones are the
+  commoner words: they make up 70% of the occurrences found. The
+  scores are best read against one another rather than against zero.
+- **The order.** Choral lyric, monody, epistolography and geography stand at the top; epic, tragedy, fable and didactic epic at the bottom.
+  Genres whose intervals overlap cannot be told apart. The intervals are widest for
+  the short lyric genres (monody: 131 occurrences).
+- **Common words with several senses.** δύναμις, κίνησις and φίλος make up 11% of all
+  matches. All three are positive in the lexicon and are mostly used in senses it
+  does not intend (see [Limitations](#limitations)). Without them every genre score
+  falls, by 0.01 to 0.09, but the order of the genres hardly
+  moves: Spearman's rank correlation with the full ranking is 0.95, and 0.97
+  without the ten commonest lemmas.
+- **Single authors.** Where authors differ, the author-balanced mean can depart from
+  the genre mean. Bucolic poetry scores +0.316 as a whole and +0.213 when each author counts the same (Bion +0.209, Moschus +0.034, Theocritus +0.396). Biography and autobiography scores +0.287 as a whole and +0.371 when each author counts the same (Josephus +0.324, Plutarch +0.281, Porphyry +0.406, Xenophon +0.476).
+
+![Emotional density by literary genre](results/figures/emotional_density_by_genre.png)
+
+The tables are in `results/`: `genre_summary.csv`, `genre_robustness.csv`,
+`author_summary.csv` (every author file), `top_lemmas_by_genre.csv`,
+`emotive_lemma_frequencies.csv`, `category_frequencies.csv` and `corpus_stats.csv`
+(words per author).
+
+## Checks
+
+A lexicon can only count the words whose lemma is right, so the lemmatiser is
+checked in two ways.
+
+**On text it has never seen** (`atlas/evaluate.py`). Fifteen files of Gorman's
+treebank, 65,453 words from ten prose authors between Thucydides and Appian,
+are kept out of the dictionary. Their text occurs in no other treebank, so Stanza was
+not trained on it either. Each word is lemmatised and compared with the lemma the
+treebank gives it; 1,966 of them have a lemma that is in the lexicon.
+The configuration used for the results is in bold.
+
+| Configuration | Correct lemmas | with ά έ ή ί ό ύ ώ ΐ ΰ | other words | Lexicon words recognised | Words wrongly matched to the lexicon |
+|---|---:|---:|---:|---:|---:|
+| As in 2025 (accents passed to Stanza as oxia) | 63.9% | 19.6% | 86.9% | 34.9% | 32 |
+| NFC | 78.3% | 61.7% | 86.9% | 61.6% | 32 |
+| NFC + part-of-speech tagger | 88.1% | 81.9% | 91.2% | 86.4% | 77 |
+| **NFC + treebank dictionary** | **89.6%** | **81.6%** | **93.8%** | **83.0%** | **34** |
+| NFC + treebank dictionary + part-of-speech tagger | 93.9% | 89.9% | 96.0% | 93.0% | 57 |
+
+**On the corpus itself** (`atlas/audit.py`). The Perseus treebank that Stanza was
+trained on says which lemma a form should get. The script lines the cleaned corpus
+up with the lemmatised one, word by word, and counts how often they agree. This is
+the check that found the fault of the September 2025 run:
+
+| Words of the 2025 lemmatisation | Share | Stanza's lemma is the treebank's: forms it can look up | forms it has to work out | Lemmas with two accents |
+|---|---:|---:|---:|---:|
+| with one of ά έ ή ί ό ύ ώ ΐ ΰ | 31.8% | 17.2% | 10.8% | 65.6% |
+| all other words | 68.2% | 99.5% | 39.9% | 0.1% |
+
+Unicode has two code points for each of those nine letters: "tonos" (ά, U+03AC) and
+"oxia" (ά, U+1F71). They look the same on screen. The source pages use the second,
+Stanza was trained on the first, and a letter it has never seen derails the lemma:
+τούτων came back as οἶύος instead of οὗτος, φιλίαν as φιλίάς instead of φιλία. In
+the lemmatisation used here the treebank's lemma is given to 99.8% of the
+words with one of those letters and 99.9% of the others, counting the forms
+of the part of the treebank Stanza was trained on, and to 92.0% of the
+forms that occur only in the parts it was not trained on
+(`results/lemmatiser_audit.csv`).
+
+## Limitations
+
+These matter for how far the numbers can be trusted.
+
+- **No context.** Lemmas are matched one by one: polysemy is averaged, not
+  disambiguated, and negation is ignored. The three commonest matches show what this
+  costs. δύναμις (35,697 occurrences) is *courage* in the lexicon, but in the
+  corpus it is often the historians' word for armed forces and the philosophers' for
+  potentiality.
+  κίνησις (31,894) is *excitement*, but 75% of its
+  occurrences come from Simplicius' commentaries on Aristotle, where it is physical
+  motion. φίλος (21,434) is *love* (+1.0), but it is also "one's own" in epic
+  and a political ally in prose.
+- **One annotator.** Categories and scores are informed judgments by a single person
+  and have not been validated by other annotators.
+- **Lemmatiser errors carry over**, and unevenly. The dictionary resolved
+  82% of the words of oratory and historiography but only
+  32% to 51% of monody, iambus and choral lyric, whose dialect forms the
+  treebanks hardly contain. The other words were left to Stanza.
+- **Adverbs.** The lexicon has 131 adverbs in -ως as entries of their own (κακῶς,
+  ἡδέως). The treebanks and Stanza file an adverb under its adjective, so these
+  entries are not matched.
+- **Uneven samples.** Monody yields 131 emotive occurrences,
+  scholarship and miscellany 328,107. Two commentators, Eustathius and
+  Simplicius, account for 32% of all words.
+- **One source, one canon.** All texts come from a single digital library, genre
+  assignment is interpretive, and the authors are almost all men: Sappho is the only
+  woman with an author file of her own. Her file holds only the first fragments of the source page (780 words): fr. 31, 44, 94 and 96 are missing.
+- **Cleaning residue.** Speaker labels of plays and dialogues stay in the text as
+  words. Latin-script words in the source pages are turned into Greek letters
+  instead of being dropped. The texts are those downloaded in 2025, so the vowels deleted then (see below) are still missing.
+
+## What changed since the course report
+
+The September 2025 report was produced with the Colab notebook `notebooks/colab_pipeline_2025.ipynb`. Its
+figures are kept in `results/course_report_2025/`, and the scripts reproduce them
+exactly from the 2025 files (`analyze --no-unicode-normalization`). Since then:
+
+1. **One encoding for the acute accent.** The two code points described under
+   [Checks](#checks) went unnoticed at three points.
+   - *Cleaning.* The filter that keeps Greek letters left out ά έ ή ί ΐ ΰ in their
+     tonos form, so those letters were deleted wherever a source page used it: about
+     71,000 words lost a vowel (ἀπεκρίθη became ἀπεκρθη), most of them in Euclid,
+     Galen and the New Testament. The filter is fixed; the texts used here are still those of 2025 and have to be downloaded again for the fix to take effect.
+   - *Lemmatisation.* The oxia form is unknown to Stanza. The text is now converted
+     before Stanza sees it.
+   - *Matching.* The lexicon uses tonos and the 2025 lemmas mixed both, so an exact
+     comparison missed every lemma written with an oxia, φόβος and φίλος among them.
+     Lemma and lexicon are now compared in the same form.
+2. **Better lemmas.** The lemmatiser now consults a dictionary of treebank forms first. On text it has not seen, the share of the lexicon's words it recognises rose from 35% in the 2025 configuration to 83%.
+3. **More matches.** The number of emotive occurrences found rose from 229,419 in the
+   report to 805,625, and every genre score moved: the four genres with a
+   negative score in the report (epic, didactic epic, elegy and fable) now score
+   above zero.
+4. **Robustness figures.** Confidence intervals, author-balanced means and the
+   other checks of `atlas/robustness.py` are new.
+5. **Whole-corpus rankings.** Lemma and category frequencies are counted over all
+   occurrences; the report derived them from each genre's top-20 list. Lemmas with
+   the same count are ordered alphabetically, so the lists are the same on every run.
+
+## Running it
+
+The simplest way is Google Colab:
+[open `notebooks/final_run_2026.ipynb`](https://colab.research.google.com/github/iolefassari/ancient-greek-sentiment-atlas/blob/main/notebooks/final_run_2026.ipynb),
+choose a GPU runtime and run all cells. It keeps the downloaded and lemmatised texts on Google Drive, so a run
+that is interrupted resumes where it stopped. On your own machine:
+
+```bash
+pip install -r requirements.txt
+
+python -m atlas.build_corpus     # 1. downloads the 1,993 pages, one second apart
+python -m atlas.treebanks        #    builds the form-to-lemma dictionary (needs git)
+python -m atlas.evaluate         #    check: compares the ways of lemmatising
+python -m atlas.lemmatize --dictionary data/treebank/form_lemma.tsv
+                                 # 2. the long step; a GPU helps
+python -m atlas.audit            #    check: the lemmas against the treebank
+python -m atlas.analyze          # 3. writes the tables to results/
+python -m atlas.robustness       #    check: intervals and sensitivity
+python -m atlas.plots            # 4. writes the figures to results/figures/
+
+pytest                           # optional: run the tests
+```
+
+Each step takes `--help`. Everything downloaded or computed along the way goes to
+`data/`, which is not tracked. `results/lemmatisation_info.json` and
+`results/form_lemma_sources.json` record the Stanza version, its models and the
+treebank commits used. To follow the 2025 procedure instead, run
+`build_corpus --as-in-2025`, `lemmatize --no-unicode-normalization` without a
+dictionary, and `analyze --no-unicode-normalization`.
+
+## Data and licences
+
+The Greek texts are **not redistributed** here. `corpus/sources.csv` records where
+each one comes from, so the corpus can be rebuilt. poesialatina.it states no reuse
+licence, so please keep the delay between requests and ask its curator before
+sharing the downloaded texts. The treebanks are downloaded when needed and are not
+redistributed either.
+
+- Code: MIT licence, see [`LICENSE`](LICENSE).
+- Lexicon and result tables: Creative Commons Attribution 4.0, see
+  [`LICENSE-DATA.md`](LICENSE-DATA.md).
+
+## How to cite
+
+> Fassari, Iole. 2026. *Computational atlases of ancient affect: lexicon-based
+> sentiment analysis of Ancient Greek literature by genre* (version 1.0).
+> https://github.com/iolefassari/ancient-greek-sentiment-atlas
+
+## References
+
+- Bakagianni, J., K. Pouli, M. Gavriilidou and J. Pavlopoulos. 2024. A systematic
+  survey of natural language processing for the Greek language. *Patterns*.
+- Bamman, D. and G. Crane. 2011. The Ancient Greek and Latin Dependency Treebanks. In
+  C. Sporleder, A. van den Bosch and K. Zervanou (eds), *Language Technology for
+  Cultural Heritage*, 79–98. Springer.
+- Gorman, V. B. 2020. Dependency treebanks of Ancient Greek prose. *Journal of Open
+  Humanities Data* 6(1).
+- Montanari, F. 2004. *Vocabolario della lingua greca*. Loescher.
+- Qi, P., Y. Zhang, Y. Zhang, J. Bolton and C. D. Manning. 2020. Stanza: a Python
+  natural language processing toolkit for many human languages. *ACL 2020 System
+  Demonstrations*.
+- Schmidt, T., J. Dangel and C. Wolff. 2021. SentText: a tool for lexicon-based
+  sentiment analysis in digital humanities. *ISI 2021*, 156–172.
+- Sommerschield, T., Y. Assael, J. Pavlopoulos, V. Stefanak, A. Senior, C. Dyer,
+  J. Bodel, J. Prag, I. Androutsopoulos and N. de Freitas. 2023. Machine learning for
+  ancient languages: a survey. *Computational Linguistics* 49(3), 703–747.
+- *Thesaurus Linguae Graecae*. University of California, Irvine.
+- *Universal Dependencies: Ancient Greek, Perseus treebank*.
+  https://github.com/UniversalDependencies/UD_Ancient_Greek-Perseus
+
+The works behind the English genre names are listed in
+[`corpus/README.md`](corpus/README.md).

@@ -1,0 +1,6 @@
+configuration,words,correct_pct,correct_with_doubly_encoded_letter_pct,correct_other_words_pct,looked_up_pct,lexicon_words,lexicon_words_found_pct,lexicon_false_matches
+as in 2025,65453,63.9,19.6,86.9,,1966,34.9,32
+NFC,65453,78.3,61.7,86.9,,1966,61.6,32
+NFC + POS tagger,65453,88.1,81.9,91.2,,1966,86.4,77
+NFC + treebank dictionary,65453,89.6,81.6,93.8,82.5,1966,83.0,34
+NFC + treebank dictionary + POS tagger,65453,93.9,89.9,96.0,82.5,1966,93.0,57

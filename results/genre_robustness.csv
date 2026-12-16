@@ -1,0 +1,23 @@
+genre,genre_en,occurrences,blocks,mean,ci_low,ci_high,author_balanced_mean,authors_balanced,authors,leave_one_out_min,leave_one_out_max,author_moving_mean_most,mean_without_that_author,most_influential_lemma,its_share_pct,mean_without_that_lemma,mean_without_top3_corpus_lemmas,mean_without_top10_corpus_lemmas
+Biografia e autobiografia,Biography and autobiography,24696,560,0.2873,0.2754,0.2984,0.3715,4,4,0.2847,0.3649,Plutarco,0.3649,φίλος,4.0168,0.2575,0.2464,0.2244
+Commedia,Comedy,4726,157,0.2079,0.178,0.2366,0.2094,2,2,0.2003,0.2186,Aristofane,0.2186,φίλος,5.5015,0.1618,0.1609,0.1598
+Epica,Epic,13942,442,0.1315,0.1093,0.1526,0.1584,9,9,0.0837,0.1666,Nonnodipanopoli,0.0837,θυμός,8.5784,0.2001,0.0658,0.1133
+Epistolografia,Epistolography,25013,560,0.3831,0.3705,0.3946,0.3179,12,14,0.3421,0.4015,Libanio,0.3421,φίλος,4.3777,0.3549,0.3524,0.3235
+Favola,Fable,2118,63,0.1027,0.0618,0.1412,0.1247,2,2,0.0889,0.1604,Esopo,0.1604,φίλος,4.1076,0.0643,0.0614,0.0352
+Filosofia,Philosophy,58691,1916,0.3155,0.3036,0.3272,0.287,13,13,0.3053,0.3239,Senofonte,0.3053,φίλος,3.009,0.2942,0.2743,0.2643
+Geografia,Geography,8548,928,0.3696,0.3516,0.3857,0.4342,5,5,0.361,0.3872,Pausania,0.3872,τραχύς,1.1816,0.3836,0.3553,0.3297
+Gnome e epigrammi,Gnomai and epigrams,5042,123,0.3157,0.2791,0.3515,0.39,4,7,0.3126,0.3841,Antologiapalatina,0.3841,φίλος,5.1964,0.2782,0.2774,0.2568
+Lirica corale,Choral lyric,1427,48,0.4113,0.3698,0.4555,0.4478,3,6,0.3888,0.4213,Pindaro,0.3888,φίλος,4.8353,0.3814,0.3806,0.384
+Lirica monodica - elegie,Elegy,1022,24,0.1829,0.128,0.2449,0.1723,3,7,0.1746,0.1955,Mimnermo,0.1955,φίλος,10.0783,0.0913,0.0886,0.093
+Lirica monodica - giambi,Iambus,213,12,0.1985,0.1079,0.2858,0.2018,1,4,0.1899,0.2081,Ipponatte,0.2081,φίλος,6.5728,0.1421,0.1421,0.1709
+Lirica monodica - melica,Monody,131,10,0.4065,0.3263,0.476,0.3799,2,3,0.3794,0.4498,Alceo,0.4498,φίλος,10.687,0.3355,0.3341,0.3374
+Mitografia e religione,Mythography and religion,35041,1037,0.3125,0.3004,0.324,0.3044,11,13,0.2923,0.3534,Filonedialessandria,0.3534,πίστις,2.0918,0.301,0.2919,0.2792
+Oratoria,Oratory,64265,1719,0.2441,0.2348,0.2534,0.2464,19,19,0.2242,0.2722,Libanio,0.2722,δεινός,2.4446,0.2677,0.2251,0.1942
+Poesia bucolica,Bucolic poetry,782,25,0.3161,0.2017,0.4256,0.2131,3,3,0.0793,0.3813,Teocrito,0.0793,φίλος,10.7417,0.2338,0.2338,0.2602
+Poesia epico-didascalica,Didactic epic,2021,74,0.0853,0.0227,0.144,0.0854,6,6,0.0632,0.1109,Nicandro,0.1109,φίλος,3.5131,0.052,0.0515,0.0824
+Prosa erudita e miscellanea,Scholarship and miscellany,328107,13073,0.2648,0.2603,0.2693,0.2384,14,14,0.2266,0.3117,Eustazio,0.3117,κίνησις,7.7853,0.2365,0.1958,0.2028
+Romanzo,Novel,10389,291,0.2722,0.2512,0.2935,0.2568,8,8,0.2262,0.2931,Senofonte,0.2262,φίλος,3.1283,0.2487,0.2462,0.233
+Satira e parodia,Satire and parody,13159,309,0.3075,0.2899,0.3237,0.3364,5,5,0.2739,0.3532,Luciano,0.3532,φίλος,2.6598,0.2885,0.2871,0.292
+Scienza e tecnica,Scientific and technical writing,76556,4910,0.1964,0.1878,0.2053,0.2476,21,22,0.1703,0.2172,Galeno,0.1703,δύναμις,9.6831,0.1638,0.1301,0.1308
+Storiografia,Historiography,116870,3786,0.2637,0.2581,0.2694,0.2731,14,14,0.2454,0.2704,Diodorosiculo,0.2454,φίλος,2.2752,0.2465,0.2344,0.2171
+Tragedia,Tragedy,12866,294,0.1257,0.1067,0.1455,0.0492,4,4,0.0866,0.1353,Euripide,0.0866,φίλος,7.3372,0.0565,0.0555,0.0379

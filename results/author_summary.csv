@@ -1,0 +1,185 @@
+genre,genre_en,author,emotive_lemmas,mean_sentiment
+Biografia e autobiografia,Biography and autobiography,Giuseppeflavio,1262,0.3239
+Biografia e autobiografia,Biography and autobiography,Plutarco,22744,0.2807
+Biografia e autobiografia,Biography and autobiography,Porfirio,355,0.4055
+Biografia e autobiografia,Biography and autobiography,Senofonte,335,0.4759
+Commedia,Comedy,Aristofane,2747,0.2003
+Commedia,Comedy,Menandro,1979,0.2186
+Epica,Epic,Apolloniorodio,908,0.0658
+Epica,Epic,Colluto,76,0.3763
+Epica,Epic,Esiodo,128,0.1618
+Epica,Epic,Museo,115,0.3538
+Epica,Epic,Nonnodipanopoli,3803,0.2587
+Epica,Epic,Omero,6495,0.1252
+Epica,Epic,Orfica,193,0.1829
+Epica,Epic,Quintosmirneo,2071,-0.0698
+Epica,Epic,Trifodoro,153,-0.0294
+Epistolografia,Epistolography,Alcifrone,2808,0.2374
+Epistolografia,Epistolography,Appiano,20,0.3962
+Epistolografia,Epistolography,Aristotele,51,0.3276
+Epistolografia,Epistolography,Demostene,393,0.2823
+Epistolografia,Epistolography,Eliano,90,0.2372
+Epistolografia,Epistolography,Elioaristide,43,0.374
+Epistolografia,Epistolography,Eschine,186,0.2153
+Epistolografia,Epistolography,Giulianoapostata,3515,0.375
+Epistolografia,Epistolography,Isocrate,358,0.3503
+Epistolografia,Epistolography,Libanio,11308,0.4328
+Epistolografia,Epistolography,Lisia,597,0.135
+Epistolografia,Epistolography,Nuovotestamento,2095,0.4397
+Epistolografia,Epistolography,Platone,630,0.4025
+Epistolografia,Epistolography,Sinesio,2919,0.3802
+Favola,Fable,Babrio,408,0.1604
+Favola,Fable,Esopo,1710,0.0889
+Filosofia,Philosophy,Aristotele,12799,0.3352
+Filosofia,Philosophy,Epicuro,994,0.321
+Filosofia,Philosophy,Epitteto,4529,0.2149
+Filosofia,Philosophy,Galeno,3928,0.2332
+Filosofia,Philosophy,Giamblico,2794,0.4028
+Filosofia,Philosophy,Marcoaurelio,1103,0.2708
+Filosofia,Philosophy,Platone,19465,0.335
+Filosofia,Philosophy,Porfirio,1504,0.2232
+Filosofia,Philosophy,Senofonte,5371,0.4166
+Filosofia,Philosophy,Sestoempirico,4769,0.2431
+Filosofia,Philosophy,Sinesio,917,0.2652
+Filosofia,Philosophy,Teofrasto,434,0.162
+Filosofia,Philosophy,Tolomeo,84,0.3086
+Geografia,Geography,Arriano,59,0.5018
+Geografia,Geography,Pausania,3607,0.3455
+Geografia,Geography,Stefanodibisanzio,889,0.3897
+Geografia,Geography,Strabone,3633,0.367
+Geografia,Geography,Tolomeo,360,0.5669
+Gnome e epigrammi,Gnomai and epigrams,Antologiapalatina,4697,0.3107
+Gnome e epigrammi,Gnomai and epigrams,Callimaco,69,0.3553
+Gnome e epigrammi,Gnomai and epigrams,Epicuro,166,0.301
+Gnome e epigrammi,Gnomai and epigrams,Giulianoapostata,32,0.5453
+Gnome e epigrammi,Gnomai and epigrams,Platone,21,0.3238
+Gnome e epigrammi,Gnomai and epigrams,Simonidediceo,57,0.593
+Gnome e epigrammi,Gnomai and epigrams,Sinesio,0,nan
+Lirica corale,Choral lyric,Alcmane,52,0.524
+Lirica corale,Choral lyric,Bacchilide,195,0.4002
+Lirica corale,Choral lyric,Ibico,30,0.3717
+Lirica corale,Choral lyric,Pindaro,1058,0.4192
+Lirica corale,Choral lyric,Simonidediceo,49,0.1316
+Lirica corale,Choral lyric,Stesicoro,43,0.4783
+Lirica monodica - elegie,Elegy,Callimaco,106,0.2051
+Lirica monodica - elegie,Elegy,Callino,11,0.6273
+Lirica monodica - elegie,Elegy,Mimnermo,28,-0.2643
+Lirica monodica - elegie,Elegy,Senofane,32,0.4375
+Lirica monodica - elegie,Elegy,Solone,93,0.1253
+Lirica monodica - elegie,Elegy,Teognide,705,0.1865
+Lirica monodica - elegie,Elegy,Tirteo,47,0.1812
+Lirica monodica - giambi,Iambus,Archiloco,112,0.2018
+Lirica monodica - giambi,Iambus,Callimaco,48,0.228
+Lirica monodica - giambi,Iambus,Ipponatte,19,0.1
+Lirica monodica - giambi,Iambus,Semonidediamorgo,34,0.201
+Lirica monodica - melica,Monody,Alceo,58,0.352
+Lirica monodica - melica,Monody,Anacreonte,56,0.4077
+Lirica monodica - melica,Monody,Saffo,17,0.5882
+Mitografia e religione,Mythography and religion,Antoninoliberale,243,0.0336
+Mitografia e religione,Mythography and religion,Callimaco,146,0.1911
+Mitografia e religione,Mythography and religion,Cleante,9,0.65
+Mitografia e religione,Mythography and religion,Clementealessandrino,10916,0.3571
+Mitografia e religione,Mythography and religion,Elioaristide,2,0.85
+Mitografia e religione,Mythography and religion,Eratostenedicirene,177,0.4035
+Mitografia e religione,Mythography and religion,Filonedialessandria,16865,0.2683
+Mitografia e religione,Mythography and religion,Giulianoapostata,2857,0.3588
+Mitografia e religione,Mythography and religion,Giuseppeflavio,651,0.2425
+Mitografia e religione,Mythography and religion,Nuovotestamento,1808,0.4046
+Mitografia e religione,Mythography and religion,Omero,582,0.4343
+Mitografia e religione,Mythography and religion,Porfirio,593,0.2933
+Mitografia e religione,Mythography and religion,Sinesio,192,0.3609
+Oratoria,Oratory,Andocide,540,0.2024
+Oratoria,Oratory,Antifonte,608,0.0717
+Oratoria,Oratory,Demostene,7215,0.1424
+Oratoria,Oratory,Dinarco,337,0.246
+Oratoria,Oratory,Dionisioalicarnasseo,7649,0.2727
+Oratoria,Oratory,Elioaristide,9358,0.3606
+Oratoria,Oratory,Eschine,1396,0.1539
+Oratoria,Oratory,Giulianoapostata,3307,0.3494
+Oratoria,Oratory,Gorgia,320,0.2888
+Oratoria,Oratory,Imerio,2971,0.4231
+Oratoria,Oratory,Iperide,424,0.2682
+Oratoria,Oratory,Iseo,606,0.2668
+Oratoria,Oratory,Isocrate,4926,0.2511
+Oratoria,Oratory,Libanio,19623,0.1801
+Oratoria,Oratory,Licurgo,358,0.1013
+Oratoria,Oratory,Lisia,2083,0.1724
+Oratoria,Oratory,Luciano,1748,0.3194
+Oratoria,Oratory,Pseudoluciano,226,0.3128
+Oratoria,Oratory,Sinesio,570,0.2986
+Poesia bucolica,Bucolic poetry,Bione,51,0.2087
+Poesia bucolica,Bucolic poetry,Mosco,147,0.0344
+Poesia bucolica,Bucolic poetry,Teocrito,584,0.3964
+Poesia epico-didascalica,Didactic epic,Arato,77,0.2746
+Poesia epico-didascalica,Didactic epic,Esiodo,531,0.1472
+Poesia epico-didascalica,Didactic epic,Nicandro,117,-0.3318
+Poesia epico-didascalica,Didactic epic,Oppianodianazarbo,783,0.0512
+Poesia epico-didascalica,Didactic epic,Oppianodiapamea,360,0.0725
+Poesia epico-didascalica,Didactic epic,Orfica,153,0.2989
+Prosa erudita e miscellanea,Scholarship and miscellany,Anonimodelsublime,452,0.1758
+Prosa erudita e miscellanea,Scholarship and miscellany,Ateneo,6698,0.3632
+Prosa erudita e miscellanea,Scholarship and miscellany,Diogenelaerzio,30431,0.2948
+Prosa erudita e miscellanea,Scholarship and miscellany,Eliano,1321,0.2676
+Prosa erudita e miscellanea,Scholarship and miscellany,Eustazio,131553,0.1948
+Prosa erudita e miscellanea,Scholarship and miscellany,Galeno,11630,0.1258
+Prosa erudita e miscellanea,Scholarship and miscellany,Giuliopolluce,2424,0.1057
+Prosa erudita e miscellanea,Scholarship and miscellany,Luciano,2592,0.28
+Prosa erudita e miscellanea,Scholarship and miscellany,Plutarco,22786,0.2446
+Prosa erudita e miscellanea,Scholarship and miscellany,Polieno,10675,0.4189
+Prosa erudita e miscellanea,Scholarship and miscellany,Porfirio,6183,0.2442
+Prosa erudita e miscellanea,Scholarship and miscellany,Pseudoapollodoro,579,0.105
+Prosa erudita e miscellanea,Scholarship and miscellany,Simplicio,100454,0.3516
+Prosa erudita e miscellanea,Scholarship and miscellany,Teofrasto,329,0.1659
+Romanzo,Novel,AchilleTazio,1581,0.1558
+Romanzo,Novel,Caritone,1720,0.2467
+Romanzo,Novel,Eliodoro,2616,0.2322
+Romanzo,Novel,Longosofista,730,0.3628
+Romanzo,Novel,Luciano,237,0.2934
+Romanzo,Novel,Pseudoluciano,321,0.1714
+Romanzo,Novel,Senofonte,2480,0.4188
+Romanzo,Novel,Senofonteefesio,704,0.1731
+Satira e parodia,Satire and parody,Eroda,92,0.4408
+Satira e parodia,Satire and parody,Giulianoapostata,2781,0.3396
+Satira e parodia,Satire and parody,Luciano,5060,0.2343
+Satira e parodia,Satire and parody,Omero,65,0.3078
+Satira e parodia,Satire and parody,Pseudoluciano,5161,0.3595
+Scienza e tecnica,Scientific and technical writing,Archimede,175,0.5215
+Scienza e tecnica,Scientific and technical writing,Aristidequintiliano,575,0.3253
+Scienza e tecnica,Scientific and technical writing,Aristossenoditaranto,488,0.369
+Scienza e tecnica,Scientific and technical writing,Aristotele,9552,0.2457
+Scienza e tecnica,Scientific and technical writing,Arriano,84,0.1952
+Scienza e tecnica,Scientific and technical writing,Artemidoro,1717,0.0595
+Scienza e tecnica,Scientific and technical writing,Corpoippocratico,5900,-0.0531
+Scienza e tecnica,Scientific and technical writing,Diofanto,201,0.3678
+Scienza e tecnica,Scientific and technical writing,Dionisiotrace,30,0.2517
+Scienza e tecnica,Scientific and technical writing,Dioscoride,2101,-0.0432
+Scienza e tecnica,Scientific and technical writing,Efestione,209,0.2855
+Scienza e tecnica,Scientific and technical writing,Eliano,3494,0.204
+Scienza e tecnica,Scientific and technical writing,Elioaristide,785,0.2821
+Scienza e tecnica,Scientific and technical writing,Eneatattico,229,0.1131
+Scienza e tecnica,Scientific and technical writing,Erone,471,0.338
+Scienza e tecnica,Scientific and technical writing,Euclide,426,0.4979
+Scienza e tecnica,Scientific and technical writing,Galeno,40315,0.2198
+Scienza e tecnica,Scientific and technical writing,Libanio,3061,0.2039
+Scienza e tecnica,Scientific and technical writing,Senofonte,890,0.2857
+Scienza e tecnica,Scientific and technical writing,Sinesio,60,0.4469
+Scienza e tecnica,Scientific and technical writing,Teofrasto,1510,0.0574
+Scienza e tecnica,Scientific and technical writing,Tolomeo,4283,0.2776
+Storiografia,Historiography,Appiano,7201,0.1801
+Storiografia,Historiography,Arriano,3766,0.2014
+Storiografia,Historiography,Cassiodione,12616,0.2078
+Storiografia,Historiography,Diodorosiculo,18830,0.3588
+Storiografia,Historiography,Dionisioalicarnasseo,10596,0.238
+Storiografia,Historiography,Erodiano,2807,0.3435
+Storiografia,Historiography,Erodoto,3763,0.3067
+Storiografia,Historiography,Giuseppeflavio,16579,0.2309
+Storiografia,Historiography,Polibio,9878,0.3557
+Storiografia,Historiography,Porfirio,101,0.3712
+Storiografia,Historiography,Procopiodicesarea,7922,0.241
+Storiografia,Historiography,Senofonte,2719,0.331
+Storiografia,Historiography,Tucidide,4109,0.2313
+Storiografia,Historiography,Zonara,15983,0.2255
+Tragedia,Tragedy,Eschilo,2315,0.0821
+Tragedia,Tragedy,Euripide,7068,0.1578
+Tragedia,Tragedy,Licofrone,207,-0.1474
+Tragedia,Tragedy,Sofocle,3276,0.1045

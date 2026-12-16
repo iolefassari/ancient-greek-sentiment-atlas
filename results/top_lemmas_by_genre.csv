@@ -1,0 +1,441 @@
+genre,genre_en,rank,lemma,occurrences,score,categories
+Biografia e autobiografia,Biography and autobiography,1,δύναμις,997,0.5,courage
+Biografia e autobiografia,Biography and autobiography,2,φίλος,992,1.0,love
+Biografia e autobiografia,Biography and autobiography,3,δόξα,552,0.8,admiration
+Biografia e autobiografia,Biography and autobiography,4,ῥώμη,505,0.6,courage
+Biografia e autobiografia,Biography and autobiography,5,πείθω,485,0.9,trust
+Biografia e autobiografia,Biography and autobiography,6,χάρις,358,0.767,gratitude|joy|love
+Biografia e autobiografia,Biography and autobiography,7,τιμή,351,0.8,admiration
+Biografia e autobiografia,Biography and autobiography,8,νικάω,346,0.8,pride
+Biografia e autobiografia,Biography and autobiography,9,δεινός,345,-0.7,fear
+Biografia e autobiografia,Biography and autobiography,10,πυνθάνομαι,322,0.3,curiosity
+Biografia e autobiografia,Biography and autobiography,11,δείδω,309,-0.8,fear
+Biografia e autobiografia,Biography and autobiography,12,γνώμη,302,0.6,wisdom
+Biografia e autobiografia,Biography and autobiography,13,ὀργή,296,-0.8,rage
+Biografia e autobiografia,Biography and autobiography,14,θαυμάζω,295,0.75,admiration|amazement
+Biografia e autobiografia,Biography and autobiography,15,ἄξιος,290,0.8,admiration
+Biografia e autobiografia,Biography and autobiography,16,χαλεπός,278,-0.8,rage
+Biografia e autobiografia,Biography and autobiography,17,φοβέω,252,-0.7,fear
+Biografia e autobiografia,Biography and autobiography,18,ἐλπίς,252,0.7,hope|trust
+Biografia e autobiografia,Biography and autobiography,19,ὁρμάω,234,0.6,excitement
+Biografia e autobiografia,Biography and autobiography,20,νίκη,232,0.8,pride
+Commedia,Comedy,1,φίλος,260,1.0,love
+Commedia,Comedy,2,δεινός,153,-0.7,fear
+Commedia,Comedy,3,χαίρω,119,0.8,joy
+Commedia,Comedy,4,μανθάνω,114,0.2,curiosity
+Commedia,Comedy,5,χρηστός,113,0.9,compassion
+Commedia,Comedy,6,σοφός,110,0.8,wisdom
+Commedia,Comedy,7,πείθω,87,0.9,trust
+Commedia,Comedy,8,χάρις,78,0.767,gratitude|joy|love
+Commedia,Comedy,9,ζητέω,76,0.3,curiosity
+Commedia,Comedy,10,φιλέω,75,1.0,love
+Commedia,Comedy,11,ἡδύς,71,0.7,joy
+Commedia,Comedy,12,φρονέω,68,0.7,wisdom
+Commedia,Comedy,13,ἄξιος,66,0.8,admiration
+Commedia,Comedy,14,γνώμη,64,0.6,wisdom
+Commedia,Comedy,15,κακοδαίμων,62,-1.0,pain
+Commedia,Comedy,16,δείδω,55,-0.8,fear
+Commedia,Comedy,17,αἰσχρός,54,-0.7,shame
+Commedia,Comedy,18,ὀργή,53,-0.8,rage
+Commedia,Comedy,19,ἐχθρός,47,-0.9,disgust|rage
+Commedia,Comedy,20,πυνθάνομαι,45,0.3,curiosity
+Epica,Epic,1,θυμός,1196,-0.6,rage
+Epica,Epic,2,φίλος,974,1.0,love
+Epica,Epic,3,ἔρως,427,0.75,desire|love
+Epica,Epic,4,νοέω,321,0.6,wisdom
+Epica,Epic,5,πείθω,304,0.9,trust
+Epica,Epic,6,ἀμείβω,291,0.6,gratitude
+Epica,Epic,7,ὀξύς,265,0.7,wisdom
+Epica,Epic,8,δάκρυον,230,-0.7,pain
+Epica,Epic,9,νίκη,221,0.8,pride
+Epica,Epic,10,ὄλεθρος,185,-1.0,pain
+Epica,Epic,11,θρασύς,172,-0.25,arrogance|courage|optimism|rage
+Epica,Epic,12,τέρπω,172,0.8,fulfillment
+Epica,Epic,13,χαίρω,170,0.8,joy
+Epica,Epic,14,δεινός,169,-0.7,fear
+Epica,Epic,15,ἄλγος,169,-0.9,pain
+Epica,Epic,16,χάρις,158,0.767,gratitude|joy|love
+Epica,Epic,17,μάκαρ,155,0.9,joy
+Epica,Epic,18,δείδω,154,-0.8,fear
+Epica,Epic,19,χόλος,153,-0.9,rage
+Epica,Epic,20,ἀλκή,150,0.8,courage
+Epistolografia,Epistolography,1,φίλος,1095,1.0,love
+Epistolografia,Epistolography,2,χάρις,837,0.767,gratitude|joy|love
+Epistolografia,Epistolography,3,πείθω,603,0.9,trust
+Epistolografia,Epistolography,4,ἄξιος,482,0.8,admiration
+Epistolografia,Epistolography,5,δόξα,423,0.8,admiration
+Epistolografia,Epistolography,6,γνώμη,414,0.6,wisdom
+Epistolografia,Epistolography,7,ἐπαινέω,406,0.7,admiration|joy
+Epistolografia,Epistolography,8,φιλέω,388,1.0,love
+Epistolografia,Epistolography,9,δύναμις,375,0.5,courage
+Epistolografia,Epistolography,10,τιμάω,357,0.8,admiration
+Epistolografia,Epistolography,11,χρηστός,356,0.9,compassion
+Epistolografia,Epistolography,12,δεινός,344,-0.7,fear
+Epistolografia,Epistolography,13,θαυμάζω,326,0.75,admiration|amazement
+Epistolografia,Epistolography,14,ἡδύς,319,0.7,joy
+Epistolografia,Epistolography,15,ἐλπίς,302,0.7,hope|trust
+Epistolografia,Epistolography,16,χαίρω,282,0.8,joy
+Epistolografia,Epistolography,17,τιμή,265,0.8,admiration
+Epistolografia,Epistolography,18,μανθάνω,256,0.2,curiosity
+Epistolografia,Epistolography,19,πίστις,252,0.85,hope|trust
+Epistolografia,Epistolography,20,ζητέω,251,0.3,curiosity
+Favola,Fable,1,φίλος,87,1.0,love
+Favola,Fable,2,πυνθάνομαι,59,0.3,curiosity
+Favola,Fable,3,ἐχθρός,46,-0.9,disgust|rage
+Favola,Fable,4,χάρις,42,0.767,gratitude|joy|love
+Favola,Fable,5,φοβέω,41,-0.7,fear
+Favola,Fable,6,φρόνιμος,37,0.8,wisdom
+Favola,Fable,7,ῥᾴδιος,35,0.5,relief
+Favola,Fable,8,συμφορά,33,-0.9,pain
+Favola,Fable,9,ζητέω,32,0.3,curiosity
+Favola,Fable,10,ἐπιθυμέω,31,0.55,desire|hope
+Favola,Fable,11,πείθω,30,0.9,trust
+Favola,Fable,12,σφοδρός,30,0.8,excitement
+Favola,Fable,13,ἐρίζω,29,-0.75,jealousy|rage
+Favola,Fable,14,λύπη,28,-0.7,melancholy|pain|remorse|sadness
+Favola,Fable,15,μανθάνω,28,0.2,curiosity
+Favola,Fable,16,φιλία,27,1.0,love
+Favola,Fable,17,δεινός,26,-0.7,fear
+Favola,Fable,18,χαίρω,25,0.8,joy
+Favola,Fable,19,ἀγανακτέω,25,-0.8,rage
+Favola,Fable,20,ἄγριος,25,-0.9,rage
+Filosofia,Philosophy,1,δύναμις,2408,0.5,courage
+Filosofia,Philosophy,2,κίνησις,1815,0.6,excitement
+Filosofia,Philosophy,3,φίλος,1766,1.0,love
+Filosofia,Philosophy,4,ἐπιστήμη,1482,0.6,wisdom
+Filosofia,Philosophy,5,ἡδονή,1303,0.25,fulfillment|joy
+Filosofia,Philosophy,6,πάθος,1191,-0.233,anxiety|excitement|pain
+Filosofia,Philosophy,7,δόξα,1059,0.8,admiration
+Filosofia,Philosophy,8,ἄξιος,1059,0.8,admiration
+Filosofia,Philosophy,9,ζητέω,1041,0.3,curiosity
+Filosofia,Philosophy,10,μανθάνω,1026,0.2,curiosity
+Filosofia,Philosophy,11,ἱκανός,945,0.7,fulfillment
+Filosofia,Philosophy,12,πείθω,896,0.9,trust
+Filosofia,Philosophy,13,σοφός,806,0.8,wisdom
+Filosofia,Philosophy,14,ἡδύς,792,0.7,joy
+Filosofia,Philosophy,15,αἰσχρός,686,-0.7,shame
+Filosofia,Philosophy,16,χαλεπός,626,-0.8,rage
+Filosofia,Philosophy,17,φιλία,607,1.0,love
+Filosofia,Philosophy,18,ἐπιθυμία,581,0.233,anxiety|desire|hope
+Filosofia,Philosophy,19,ἐπίσταμαι,558,0.5,wisdom
+Filosofia,Philosophy,20,δεινός,550,-0.7,fear
+Geografia,Geography,1,ἄξιος,245,0.8,admiration
+Geografia,Geography,2,μνήμη,222,0.6,gratitude
+Geografia,Geography,3,νικάω,217,0.8,pride
+Geografia,Geography,4,νίκη,211,0.8,pride
+Geografia,Geography,5,τιμή,201,0.8,admiration
+Geografia,Geography,6,ἱστορία,183,0.3,curiosity
+Geografia,Geography,7,ῥώμη,175,0.6,courage
+Geografia,Geography,8,εὐδαίμων,168,0.95,happiness|joy
+Geografia,Geography,9,τιμάω,164,0.8,admiration
+Geografia,Geography,10,ὑψηλός,163,0.5,pride
+Geografia,Geography,11,δόξα,157,0.8,admiration
+Geografia,Geography,12,φίλος,149,1.0,love
+Geografia,Geography,13,χάρις,147,0.767,gratitude|joy|love
+Geografia,Geography,14,δύναμις,135,0.5,courage
+Geografia,Geography,15,πείθω,117,0.9,trust
+Geografia,Geography,16,ἱστορέω,117,0.3,curiosity
+Geografia,Geography,17,ὁρμάω,110,0.6,excitement
+Geografia,Geography,18,ἑορτή,103,0.8,joy
+Geografia,Geography,19,πυνθάνομαι,101,0.3,curiosity
+Geografia,Geography,20,τραχύς,101,-0.8,rage
+Gnome e epigrammi,Gnomai and epigrams,1,ἔρως,305,0.75,desire|love
+Gnome e epigrammi,Gnomai and epigrams,2,φίλος,262,1.0,love
+Gnome e epigrammi,Gnomai and epigrams,3,χάρις,261,0.767,gratitude|joy|love
+Gnome e epigrammi,Gnomai and epigrams,4,χαίρω,125,0.8,joy
+Gnome e epigrammi,Gnomai and epigrams,5,φιλέω,115,1.0,love
+Gnome e epigrammi,Gnomai and epigrams,6,δάκρυον,98,-0.7,pain
+Gnome e epigrammi,Gnomai and epigrams,7,σοφία,94,0.8,wisdom
+Gnome e epigrammi,Gnomai and epigrams,8,πόθος,88,0.75,desire|love
+Gnome e epigrammi,Gnomai and epigrams,9,ἡδύς,86,0.7,joy
+Gnome e epigrammi,Gnomai and epigrams,10,πικρός,77,-0.75,pain|rage
+Gnome e epigrammi,Gnomai and epigrams,11,γλυκύς,75,0.7,joy
+Gnome e epigrammi,Gnomai and epigrams,12,σοφός,74,0.8,wisdom
+Gnome e epigrammi,Gnomai and epigrams,13,θυμός,70,-0.6,rage
+Gnome e epigrammi,Gnomai and epigrams,14,ἐλπίς,69,0.7,hope|trust
+Gnome e epigrammi,Gnomai and epigrams,15,ἄξιος,58,0.8,admiration
+Gnome e epigrammi,Gnomai and epigrams,16,κλέος,44,0.85,admiration|pride
+Gnome e epigrammi,Gnomai and epigrams,17,νικάω,43,0.8,pride
+Gnome e epigrammi,Gnomai and epigrams,18,τέρπω,43,0.8,fulfillment
+Gnome e epigrammi,Gnomai and epigrams,19,νίκη,42,0.8,pride
+Gnome e epigrammi,Gnomai and epigrams,20,γέρας,40,0.8,admiration
+Lirica corale,Choral lyric,1,χάρις,72,0.767,gratitude|joy|love
+Lirica corale,Choral lyric,2,φίλος,69,1.0,love
+Lirica corale,Choral lyric,3,γλυκύς,43,0.7,joy
+Lirica corale,Choral lyric,4,θυμός,40,-0.6,rage
+Lirica corale,Choral lyric,5,σοφός,40,0.8,wisdom
+Lirica corale,Choral lyric,6,ὄλβος,37,0.95,happiness|joy
+Lirica corale,Choral lyric,7,τιμή,34,0.8,admiration
+Lirica corale,Choral lyric,8,κλέος,31,0.85,admiration|pride
+Lirica corale,Choral lyric,9,σθένος,26,0.6,courage
+Lirica corale,Choral lyric,10,ἐλπίς,24,0.7,hope|trust
+Lirica corale,Choral lyric,11,νίκη,21,0.8,pride
+Lirica corale,Choral lyric,12,σοφία,21,0.8,wisdom
+Lirica corale,Choral lyric,13,ἀλκή,20,0.8,courage
+Lirica corale,Choral lyric,14,γέρας,19,0.8,admiration
+Lirica corale,Choral lyric,15,φιλέω,19,1.0,love
+Lirica corale,Choral lyric,16,μάκαρ,18,0.9,joy
+Lirica corale,Choral lyric,17,σεμνός,18,0.633,admiration|moderation|pride
+Lirica corale,Choral lyric,18,κόρος,16,-0.5,fulfillment|listlessness
+Lirica corale,Choral lyric,19,κῦδος,16,0.9,admiration
+Lirica corale,Choral lyric,20,ὄλβιος,16,0.95,happiness|joy
+Lirica monodica - elegie,Elegy,1,φίλος,103,1.0,love
+Lirica monodica - elegie,Elegy,2,θυμός,63,-0.6,rage
+Lirica monodica - elegie,Elegy,3,χαλεπός,42,-0.8,rage
+Lirica monodica - elegie,Elegy,4,δειλός,29,-0.75,fear|pain
+Lirica monodica - elegie,Elegy,5,χάρις,25,0.767,gratitude|joy|love
+Lirica monodica - elegie,Elegy,6,φιλέω,24,1.0,love
+Lirica monodica - elegie,Elegy,7,πείθω,23,0.9,trust
+Lirica monodica - elegie,Elegy,8,ὕβρις,21,-0.9,arrogance
+Lirica monodica - elegie,Elegy,9,αἰσχρός,20,-0.7,shame
+Lirica monodica - elegie,Elegy,10,γνώμη,18,0.6,wisdom
+Lirica monodica - elegie,Elegy,11,πιστός,18,0.85,hope|trust
+Lirica monodica - elegie,Elegy,12,ἐχθρός,18,-0.9,disgust|rage
+Lirica monodica - elegie,Elegy,13,σοφία,15,0.8,wisdom
+Lirica monodica - elegie,Elegy,14,φιλότης,13,1.0,love
+Lirica monodica - elegie,Elegy,15,αἰδώς,12,0.233,admiration|moderation|shame
+Lirica monodica - elegie,Elegy,16,κόρος,12,-0.5,fulfillment|listlessness
+Lirica monodica - elegie,Elegy,17,ὀργή,11,-0.8,rage
+Lirica monodica - elegie,Elegy,18,σοφός,10,0.8,wisdom
+Lirica monodica - elegie,Elegy,19,χαίρω,10,0.8,joy
+Lirica monodica - elegie,Elegy,20,δόξα,9,0.8,admiration
+Lirica monodica - giambi,Iambus,1,φίλος,14,1.0,love
+Lirica monodica - giambi,Iambus,2,θυμός,10,-0.6,rage
+Lirica monodica - giambi,Iambus,3,φρονέω,6,0.7,wisdom
+Lirica monodica - giambi,Iambus,4,γέλως,5,0.7,joy
+Lirica monodica - giambi,Iambus,5,φιλέω,5,1.0,love
+Lirica monodica - giambi,Iambus,6,χάρις,5,0.767,gratitude|joy|love
+Lirica monodica - giambi,Iambus,7,ἐπίσταμαι,5,0.5,wisdom
+Lirica monodica - giambi,Iambus,8,ἐχθρός,5,-0.9,disgust|rage
+Lirica monodica - giambi,Iambus,9,νικάω,4,0.8,pride
+Lirica monodica - giambi,Iambus,10,χαίρω,4,0.8,joy
+Lirica monodica - giambi,Iambus,11,σοφός,3,0.8,wisdom
+Lirica monodica - giambi,Iambus,12,σώφρων,3,0.8,moderation|wisdom
+Lirica monodica - giambi,Iambus,13,ὀξύς,3,0.7,wisdom
+Lirica monodica - giambi,Iambus,14,ὕβρις,3,-0.9,arrogance
+Lirica monodica - giambi,Iambus,15,γλυκύς,2,0.7,joy
+Lirica monodica - giambi,Iambus,16,δείδω,2,-0.8,fear
+Lirica monodica - giambi,Iambus,17,δεινός,2,-0.7,fear
+Lirica monodica - giambi,Iambus,18,δυσμενής,2,-0.9,rage
+Lirica monodica - giambi,Iambus,19,εὐήθης,2,-0.6,madness
+Lirica monodica - giambi,Iambus,20,θαλία,2,0.8,joy
+Lirica monodica - melica,Monody,1,φίλος,14,1.0,love
+Lirica monodica - melica,Monody,2,ἔρως,13,0.75,desire|love
+Lirica monodica - melica,Monody,3,μάκαρ,8,0.9,joy
+Lirica monodica - melica,Monody,4,χαρίεις,7,0.75,happiness|joy
+Lirica monodica - melica,Monody,5,φιλέω,4,1.0,love
+Lirica monodica - melica,Monody,6,χάρις,4,0.767,gratitude|joy|love
+Lirica monodica - melica,Monody,7,χαίρω,4,0.8,joy
+Lirica monodica - melica,Monody,8,μέριμνα,3,-0.6,anxiety|worry
+Lirica monodica - melica,Monody,9,μαίνομαι,3,-0.95,madness|rage
+Lirica monodica - melica,Monody,10,χαλεπός,3,-0.8,rage
+Lirica monodica - melica,Monody,11,γάνος,2,0.7,joy
+Lirica monodica - melica,Monody,12,γλυκύς,2,0.7,joy
+Lirica monodica - melica,Monody,13,δεινός,2,-0.7,fear
+Lirica monodica - melica,Monody,14,κῦδος,2,0.9,admiration
+Lirica monodica - melica,Monody,15,νοέω,2,0.6,wisdom
+Lirica monodica - melica,Monody,16,πάθος,2,-0.233,anxiety|excitement|pain
+Lirica monodica - melica,Monody,17,πείθω,2,0.9,trust
+Lirica monodica - melica,Monody,18,ἄγριος,2,-0.9,rage
+Lirica monodica - melica,Monody,19,ἄλκιμος,2,0.8,courage
+Lirica monodica - melica,Monody,20,ἔλεος,2,0.8,compassion
+Mitografia e religione,Mythography and religion,1,δύναμις,1350,0.5,courage
+Mitografia e religione,Mythography and religion,2,πίστις,733,0.85,hope|trust
+Mitografia e religione,Mythography and religion,3,σοφία,673,0.8,wisdom
+Mitografia e religione,Mythography and religion,4,χάρις,616,0.767,gratitude|joy|love
+Mitografia e religione,Mythography and religion,5,ἄξιος,603,0.8,admiration
+Mitografia e religione,Mythography and religion,6,ἡδονή,579,0.25,fulfillment|joy
+Mitografia e religione,Mythography and religion,7,δόξα,573,0.8,admiration
+Mitografia e religione,Mythography and religion,8,πάθος,565,-0.233,anxiety|excitement|pain
+Mitografia e religione,Mythography and religion,9,φίλος,527,1.0,love
+Mitografia e religione,Mythography and religion,10,σοφός,513,0.8,wisdom
+Mitografia e religione,Mythography and religion,11,ἐπιστήμη,492,0.6,wisdom
+Mitografia e religione,Mythography and religion,12,ἐπιθυμία,472,0.233,anxiety|desire|hope
+Mitografia e religione,Mythography and religion,13,ζητέω,440,0.3,curiosity
+Mitografia e religione,Mythography and religion,14,πιστεύω,420,0.85,hope|trust
+Mitografia e religione,Mythography and religion,15,φόβος,394,-0.15,fear|wisdom
+Mitografia e religione,Mythography and religion,16,τιμή,376,0.8,admiration
+Mitografia e religione,Mythography and religion,17,ἐλπίς,345,0.7,hope|trust
+Mitografia e religione,Mythography and religion,18,ἐχθρός,310,-0.9,disgust|rage
+Mitografia e religione,Mythography and religion,19,μανθάνω,308,0.2,curiosity
+Mitografia e religione,Mythography and religion,20,γνώμη,304,0.6,wisdom
+Oratoria,Oratory,1,ἄξιος,1872,0.8,admiration
+Oratoria,Oratory,2,πείθω,1693,0.9,trust
+Oratoria,Oratory,3,δεινός,1571,-0.7,fear
+Oratoria,Oratory,4,γνώμη,1306,0.6,wisdom
+Oratoria,Oratory,5,χάρις,1204,0.767,gratitude|joy|love
+Oratoria,Oratory,6,φίλος,1159,1.0,love
+Oratoria,Oratory,7,δόξα,1156,0.8,admiration
+Oratoria,Oratory,8,δύναμις,1089,0.5,courage
+Oratoria,Oratory,9,ἐπαινέω,862,0.7,admiration|joy
+Oratoria,Oratory,10,νικάω,779,0.8,pride
+Oratoria,Oratory,11,συμφορά,758,-0.9,pain
+Oratoria,Oratory,12,ἐχθρός,753,-0.9,disgust|rage
+Oratoria,Oratory,13,ζητέω,711,0.3,curiosity
+Oratoria,Oratory,14,εἰρήνη,706,0.8,calmness
+Oratoria,Oratory,15,θαυμάζω,694,0.75,admiration|amazement
+Oratoria,Oratory,16,τολμάω,675,0.7,courage
+Oratoria,Oratory,17,αἰσχρός,667,-0.7,shame
+Oratoria,Oratory,18,τιμή,662,0.8,admiration
+Oratoria,Oratory,19,τιμάω,621,0.8,admiration
+Oratoria,Oratory,20,χαλεπός,560,-0.8,rage
+Poesia bucolica,Bucolic poetry,1,φίλος,84,1.0,love
+Poesia bucolica,Bucolic poetry,2,ἔρως,71,0.75,desire|love
+Poesia bucolica,Bucolic poetry,3,φιλέω,33,1.0,love
+Poesia bucolica,Bucolic poetry,4,χαίρω,25,0.8,joy
+Poesia bucolica,Bucolic poetry,5,γλυκύς,22,0.7,joy
+Poesia bucolica,Bucolic poetry,6,θυμός,22,-0.6,rage
+Poesia bucolica,Bucolic poetry,7,πένθος,18,-0.875,dejection|melancholy|pain|sadness
+Poesia bucolica,Bucolic poetry,8,θαρσέω,13,0.8,optimism
+Poesia bucolica,Bucolic poetry,9,φίλημα,13,0.8,love
+Poesia bucolica,Bucolic poetry,10,νοέω,12,0.6,wisdom
+Poesia bucolica,Bucolic poetry,11,χάρις,12,0.767,gratitude|joy|love
+Poesia bucolica,Bucolic poetry,12,ἄγριος,12,-0.9,rage
+Poesia bucolica,Bucolic poetry,13,ἡδύς,12,0.7,joy
+Poesia bucolica,Bucolic poetry,14,πόθος,11,0.75,desire|love
+Poesia bucolica,Bucolic poetry,15,χαρίεις,11,0.75,happiness|joy
+Poesia bucolica,Bucolic poetry,16,ἄλγος,11,-0.9,pain
+Poesia bucolica,Bucolic poetry,17,δάκρυον,10,-0.7,pain
+Poesia bucolica,Bucolic poetry,18,χαλεπός,10,-0.8,rage
+Poesia bucolica,Bucolic poetry,19,ὄλβιος,10,0.95,happiness|joy
+Poesia bucolica,Bucolic poetry,20,δεινός,9,-0.7,fear
+Poesia epico-didascalica,Didactic epic,1,θυμός,91,-0.6,rage
+Poesia epico-didascalica,Didactic epic,2,φίλος,71,1.0,love
+Poesia epico-didascalica,Didactic epic,3,φιλότης,61,1.0,love
+Poesia epico-didascalica,Didactic epic,4,δεινός,48,-0.7,fear
+Poesia epico-didascalica,Didactic epic,5,ἀλκή,44,0.8,courage
+Poesia epico-didascalica,Didactic epic,6,ὀξύς,41,0.7,wisdom
+Poesia epico-didascalica,Didactic epic,7,ὀδύνη,38,-1.0,pain
+Poesia epico-didascalica,Didactic epic,8,ὄλεθρος,38,-1.0,pain
+Poesia epico-didascalica,Didactic epic,9,πείθω,37,0.9,trust
+Poesia epico-didascalica,Didactic epic,10,ἄγριος,33,-0.9,rage
+Poesia epico-didascalica,Didactic epic,11,σθένος,32,0.6,courage
+Poesia epico-didascalica,Didactic epic,12,ῥᾴδιος,32,0.5,relief
+Poesia epico-didascalica,Didactic epic,13,ἄλγος,31,-0.9,pain
+Poesia epico-didascalica,Didactic epic,14,νοέω,30,0.6,wisdom
+Poesia epico-didascalica,Didactic epic,15,πόθος,30,0.75,desire|love
+Poesia epico-didascalica,Didactic epic,16,ἔρως,30,0.75,desire|love
+Poesia epico-didascalica,Didactic epic,17,μάκαρ,29,0.9,joy
+Poesia epico-didascalica,Didactic epic,18,πῆμα,29,-0.9,pain
+Poesia epico-didascalica,Didactic epic,19,τέρπω,29,0.8,fulfillment
+Poesia epico-didascalica,Didactic epic,20,θαῦμα,27,0.667,admiration|amazement|surprise
+Prosa erudita e miscellanea,Scholarship and miscellany,1,κίνησις,25544,0.6,excitement
+Prosa erudita e miscellanea,Scholarship and miscellany,2,δύναμις,16604,0.5,courage
+Prosa erudita e miscellanea,Scholarship and miscellany,3,φίλος,9044,1.0,love
+Prosa erudita e miscellanea,Scholarship and miscellany,4,νοέω,7318,0.6,wisdom
+Prosa erudita e miscellanea,Scholarship and miscellany,5,πάθος,6449,-0.233,anxiety|excitement|pain
+Prosa erudita e miscellanea,Scholarship and miscellany,6,θυμός,6317,-0.6,rage
+Prosa erudita e miscellanea,Scholarship and miscellany,7,ὀξύς,4080,0.7,wisdom
+Prosa erudita e miscellanea,Scholarship and miscellany,8,πείθω,4042,0.9,trust
+Prosa erudita e miscellanea,Scholarship and miscellany,9,δόξα,3671,0.8,admiration
+Prosa erudita e miscellanea,Scholarship and miscellany,10,ἱστορία,3327,0.3,curiosity
+Prosa erudita e miscellanea,Scholarship and miscellany,11,σοφός,3269,0.8,wisdom
+Prosa erudita e miscellanea,Scholarship and miscellany,12,ζητέω,3209,0.3,curiosity
+Prosa erudita e miscellanea,Scholarship and miscellany,13,ἡδύς,3132,0.7,joy
+Prosa erudita e miscellanea,Scholarship and miscellany,14,μανθάνω,3103,0.2,curiosity
+Prosa erudita e miscellanea,Scholarship and miscellany,15,ἔννοια,3057,0.15,love|worry
+Prosa erudita e miscellanea,Scholarship and miscellany,16,ἐπιστήμη,2983,0.6,wisdom
+Prosa erudita e miscellanea,Scholarship and miscellany,17,ἱστορέω,2975,0.3,curiosity
+Prosa erudita e miscellanea,Scholarship and miscellany,18,γνῶσις,2919,0.5,wisdom
+Prosa erudita e miscellanea,Scholarship and miscellany,19,ὄρεξις,2860,0.5,desire
+Prosa erudita e miscellanea,Scholarship and miscellany,20,ἄξιος,2845,0.8,admiration
+Romanzo,Novel,1,φίλος,325,1.0,love
+Romanzo,Novel,2,ἔρως,300,0.75,desire|love
+Romanzo,Novel,3,πείθω,242,0.9,trust
+Romanzo,Novel,4,μανθάνω,178,0.2,curiosity
+Romanzo,Novel,5,φιλέω,170,1.0,love
+Romanzo,Novel,6,πυνθάνομαι,142,0.3,curiosity
+Romanzo,Novel,7,δεινός,126,-0.7,fear
+Romanzo,Novel,8,ἐράω,124,0.75,desire|love
+Romanzo,Novel,9,ἄξιος,122,0.8,admiration
+Romanzo,Novel,10,ἡδονή,121,0.25,fulfillment|joy
+Romanzo,Novel,11,χάρις,119,0.767,gratitude|joy|love
+Romanzo,Novel,12,χαίρω,117,0.8,joy
+Romanzo,Novel,13,ἡδύς,117,0.7,joy
+Romanzo,Novel,14,ἐλπίς,115,0.7,hope|trust
+Romanzo,Novel,15,δάκρυον,112,-0.7,pain
+Romanzo,Novel,16,φοβέω,112,-0.7,fear
+Romanzo,Novel,17,θαρσέω,111,0.8,optimism
+Romanzo,Novel,18,θαυμάζω,99,0.75,admiration|amazement
+Romanzo,Novel,19,ἱκανός,96,0.7,fulfillment
+Romanzo,Novel,20,φίλημα,95,0.8,love
+Satira e parodia,Satire and parody,1,ἔρως,474,0.75,desire|love
+Satira e parodia,Satire and parody,2,φίλος,350,1.0,love
+Satira e parodia,Satire and parody,3,ἡδονή,325,0.25,fulfillment|joy
+Satira e parodia,Satire and parody,4,ἡδύς,231,0.7,joy
+Satira e parodia,Satire and parody,5,δεινός,216,-0.7,fear
+Satira e parodia,Satire and parody,6,ἄξιος,202,0.8,admiration
+Satira e parodia,Satire and parody,7,σοφός,183,0.8,wisdom
+Satira e parodia,Satire and parody,8,φιλία,177,1.0,love
+Satira e parodia,Satire and parody,9,ἐραστής,168,0.75,desire|love
+Satira e parodia,Satire and parody,10,πάθος,167,-0.233,anxiety|excitement|pain
+Satira e parodia,Satire and parody,11,φιλέω,165,1.0,love
+Satira e parodia,Satire and parody,12,ἑορτή,156,0.8,joy
+Satira e parodia,Satire and parody,13,ἱκανός,156,0.7,fulfillment
+Satira e parodia,Satire and parody,14,ἐράω,152,0.75,desire|love
+Satira e parodia,Satire and parody,15,ἐπαινέω,142,0.7,admiration|joy
+Satira e parodia,Satire and parody,16,πείθω,140,0.9,trust
+Satira e parodia,Satire and parody,17,θαυμάζω,135,0.75,admiration|amazement
+Satira e parodia,Satire and parody,18,σεμνός,125,0.633,admiration|moderation|pride
+Satira e parodia,Satire and parody,19,εὔνοια,123,0.7,love
+Satira e parodia,Satire and parody,20,χάρις,121,0.767,gratitude|joy|love
+Scienza e tecnica,Scientific and technical writing,1,δύναμις,7413,0.5,courage
+Scienza e tecnica,Scientific and technical writing,2,κίνησις,4055,0.6,excitement
+Scienza e tecnica,Scientific and technical writing,3,ἱκανός,2247,0.7,fulfillment
+Scienza e tecnica,Scientific and technical writing,4,πάθος,1961,-0.233,anxiety|excitement|pain
+Scienza e tecnica,Scientific and technical writing,5,ὀξύς,1738,0.7,wisdom
+Scienza e tecnica,Scientific and technical writing,6,σκληρός,1553,-0.8,rage
+Scienza e tecnica,Scientific and technical writing,7,ὀδύνη,1502,-1.0,pain
+Scienza e tecnica,Scientific and technical writing,8,σφοδρός,1432,0.8,excitement
+Scienza e tecnica,Scientific and technical writing,9,ῥᾴδιος,1250,0.5,relief
+Scienza e tecnica,Scientific and technical writing,10,γλυκύς,1196,0.7,joy
+Scienza e tecnica,Scientific and technical writing,11,μέτριος,1162,0.8,moderation
+Scienza e tecnica,Scientific and technical writing,12,ἄγριος,1152,-0.9,rage
+Scienza e tecnica,Scientific and technical writing,13,ζητέω,901,0.3,curiosity
+Scienza e tecnica,Scientific and technical writing,14,χαλεπός,841,-0.8,rage
+Scienza e tecnica,Scientific and technical writing,15,μανθάνω,840,0.2,curiosity
+Scienza e tecnica,Scientific and technical writing,16,πικρός,801,-0.75,pain|rage
+Scienza e tecnica,Scientific and technical writing,17,θαυμαστός,740,0.8,admiration|amazement
+Scienza e tecnica,Scientific and technical writing,18,ἀναπνοή,717,0.7,relief
+Scienza e tecnica,Scientific and technical writing,19,παροξυσμός,664,-0.9,rage
+Scienza e tecnica,Scientific and technical writing,20,πεῖρα,652,0.4,wisdom
+Storiografia,Historiography,1,δύναμις,5068,0.5,courage
+Storiografia,Historiography,2,ῥώμη,3125,0.6,courage
+Storiografia,Historiography,3,φίλος,2659,1.0,love
+Storiografia,Historiography,4,πείθω,2472,0.9,trust
+Storiografia,Historiography,5,γνώμη,2222,0.6,wisdom
+Storiografia,Historiography,6,νικάω,1916,0.8,pride
+Storiografia,Historiography,7,δεινός,1880,-0.7,fear
+Storiografia,Historiography,8,μανθάνω,1864,0.2,curiosity
+Storiografia,Historiography,9,ἐλπίς,1713,0.7,hope|trust
+Storiografia,Historiography,10,πυνθάνομαι,1669,0.3,curiosity
+Storiografia,Historiography,11,ἄξιος,1621,0.8,admiration
+Storiografia,Historiography,12,δόξα,1604,0.8,admiration
+Storiografia,Historiography,13,ὁρμάω,1582,0.6,excitement
+Storiografia,Historiography,14,τιμή,1571,0.8,admiration
+Storiografia,Historiography,15,δείδω,1464,-0.8,fear
+Storiografia,Historiography,16,σπουδή,1212,0.05,anxiety|curiosity|love|worry
+Storiografia,Historiography,17,χάρις,1186,0.767,gratitude|joy|love
+Storiografia,Historiography,18,εἰρήνη,1153,0.8,calmness
+Storiografia,Historiography,19,συμφορά,1023,-0.9,pain
+Storiografia,Historiography,20,ἐχθρός,1009,-0.9,disgust|rage
+Tragedia,Tragedy,1,φίλος,944,1.0,love
+Tragedia,Tragedy,2,δεινός,371,-0.7,fear
+Tragedia,Tragedy,3,χάρις,313,0.767,gratitude|joy|love
+Tragedia,Tragedy,4,φρονέω,244,0.7,wisdom
+Tragedia,Tragedy,5,πείθω,243,0.9,trust
+Tragedia,Tragedy,6,συμφορά,231,-0.9,pain
+Tragedia,Tragedy,7,σοφός,225,0.8,wisdom
+Tragedia,Tragedy,8,μανθάνω,222,0.2,curiosity
+Tragedia,Tragedy,9,χαίρω,210,0.8,joy
+Tragedia,Tragedy,10,ἐχθρός,208,-0.9,disgust|rage
+Tragedia,Tragedy,11,φόβος,180,-0.15,fear|wisdom
+Tragedia,Tragedy,12,δάκρυον,179,-0.7,pain
+Tragedia,Tragedy,13,αἰσχρός,147,-0.7,shame
+Tragedia,Tragedy,14,ἐλπίς,140,0.7,hope|trust
+Tragedia,Tragedy,15,πῆμα,134,-0.9,pain
+Tragedia,Tragedy,16,πικρός,131,-0.75,pain|rage
+Tragedia,Tragedy,17,γνώμη,129,0.6,wisdom
+Tragedia,Tragedy,18,ἄξιος,125,0.8,admiration
+Tragedia,Tragedy,19,ἄθλιος,121,-0.9,pain
+Tragedia,Tragedy,20,φιλέω,109,1.0,love

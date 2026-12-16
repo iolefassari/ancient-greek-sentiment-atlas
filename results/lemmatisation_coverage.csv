@@ -1,0 +1,185 @@
+genre,file,words,words_looked_up
+Biografia e autobiografia,Giuseppeflavio_pulito.txt,31564,26155
+Biografia e autobiografia,Plutarco_pulito.txt,514351,421009
+Biografia e autobiografia,Porfirio_pulito.txt,13837,10649
+Biografia e autobiografia,Senofonte_pulito.txt,7377,6153
+Commedia,Aristofane_pulito.txt,107546,71233
+Commedia,Menandro_pulito.txt,48913,33435
+Epica,Apolloniorodio_pulito.txt,38859,28127
+Epica,Colluto_pulito.txt,2328,1625
+Epica,Esiodo_pulito.txt,3305,2926
+Epica,Museo_pulito.txt,2176,1512
+Epica,Nonnodipanopoli_pulito.txt,125930,77451
+Epica,Omero_pulito.txt,199037,176263
+Epica,Orfica_pulito.txt,8942,6089
+Epica,Quintosmirneo_pulito.txt,60288,46606
+Epica,Trifodoro_pulito.txt,4231,3083
+Epistolografia,Alcifrone_pulito.txt,71894,53277
+Epistolografia,Appiano_pulito.txt,315,247
+Epistolografia,Aristotele_pulito.txt,793,654
+Epistolografia,Demostene_pulito.txt,8775,7226
+Epistolografia,Eliano_pulito.txt,2139,1625
+Epistolografia,Elioaristide_pulito.txt,1182,968
+Epistolografia,Eschine_pulito.txt,4240,3439
+Epistolografia,Giulianoapostata_pulito.txt,89914,71870
+Epistolografia,Isocrate_pulito.txt,6865,5667
+Epistolografia,Libanio_pulito.txt,212617,174409
+Epistolografia,Lisia_pulito.txt,22709,14602
+Epistolografia,Nuovotestamento_pulito.txt,47700,35546
+Epistolografia,Platone_pulito.txt,17168,13927
+Epistolografia,Sinesio_pulito.txt,76773,59929
+Favola,Babrio_pulito.txt,10722,7945
+Favola,Esopo_pulito.txt,51507,41712
+Filosofia,Aristotele_pulito.txt,394160,320178
+Filosofia,Epicuro_pulito.txt,56759,36917
+Filosofia,Epitteto_pulito.txt,127888,96222
+Filosofia,Galeno_pulito.txt,141592,111953
+Filosofia,Giamblico_pulito.txt,128596,98103
+Filosofia,Marcoaurelio_pulito.txt,38123,29032
+Filosofia,Platone_pulito.txt,566886,442007
+Filosofia,Porfirio_pulito.txt,52875,41590
+Filosofia,Senofonte_pulito.txt,150438,123318
+Filosofia,Sestoempirico_pulito.txt,228942,180372
+Filosofia,Sinesio_pulito.txt,34257,24692
+Filosofia,Teofrasto_pulito.txt,16870,13352
+Filosofia,Tolomeo_pulito.txt,3925,3084
+Geografia,Arriano_pulito.txt,4329,3350
+Geografia,Pausania_pulito.txt,218083,175267
+Geografia,Stefanodibisanzio_pulito.txt,139920,93749
+Geografia,Strabone_pulito.txt,287461,223302
+Geografia,Tolomeo_pulito.txt,305853,178647
+Gnome e epigrammi,Antologiapalatina_pulito.txt,112752,76165
+Gnome e epigrammi,Callimaco_pulito.txt,2151,1444
+Gnome e epigrammi,Epicuro_pulito.txt,2441,1931
+Gnome e epigrammi,Giulianoapostata_pulito.txt,876,635
+Gnome e epigrammi,Platone_pulito.txt,601,420
+Gnome e epigrammi,Simonidediceo_pulito.txt,1781,1153
+Gnome e epigrammi,Sinesio_pulito.txt,13,7
+Lirica corale,Alcmane_pulito.txt,2843,1197
+Lirica corale,Bacchilide_pulito.txt,5034,2871
+Lirica corale,Ibico_pulito.txt,2215,907
+Lirica corale,Pindaro_pulito.txt,29678,15983
+Lirica corale,Simonidediceo_pulito.txt,2347,877
+Lirica corale,Stesicoro_pulito.txt,2301,997
+Lirica monodica - elegie,Callimaco_pulito.txt,5800,3345
+Lirica monodica - elegie,Callino_pulito.txt,183,119
+Lirica monodica - elegie,Mimnermo_pulito.txt,666,407
+Lirica monodica - elegie,Senofane_pulito.txt,1602,917
+Lirica monodica - elegie,Solone_pulito.txt,1978,1234
+Lirica monodica - elegie,Teognide_pulito.txt,9511,7047
+Lirica monodica - elegie,Tirteo_pulito.txt,1265,751
+Lirica monodica - giambi,Archiloco_pulito.txt,3465,1577
+Lirica monodica - giambi,Callimaco_pulito.txt,2657,1521
+Lirica monodica - giambi,Ipponatte_pulito.txt,2101,832
+Lirica monodica - giambi,Semonidediamorgo_pulito.txt,1115,611
+Lirica monodica - melica,Alceo_pulito.txt,6138,1648
+Lirica monodica - melica,Anacreonte_pulito.txt,1518,811
+Lirica monodica - melica,Saffo_pulito.txt,782,259
+Mitografia e religione,Antoninoliberale_pulito.txt,9803,7754
+Mitografia e religione,Callimaco_pulito.txt,7391,4891
+Mitografia e religione,Cleante_pulito.txt,286,184
+Mitografia e religione,Clementealessandrino_pulito.txt,287099,220834
+Mitografia e religione,Elioaristide_pulito.txt,55,36
+Mitografia e religione,Eratostenedicirene_pulito.txt,13359,10388
+Mitografia e religione,Filonedialessandria_pulito.txt,431125,328388
+Mitografia e religione,Giulianoapostata_pulito.txt,114594,90810
+Mitografia e religione,Giuseppeflavio_pulito.txt,22760,16790
+Mitografia e religione,Nuovotestamento_pulito.txt,123759,91004
+Mitografia e religione,Omero_pulito.txt,15981,12829
+Mitografia e religione,Porfirio_pulito.txt,22774,17255
+Mitografia e religione,Sinesio_pulito.txt,4769,3095
+Oratoria,Andocide_pulito.txt,17413,14587
+Oratoria,Antifonte_pulito.txt,18066,15769
+Oratoria,Demostene_pulito.txt,267322,224091
+Oratoria,Dinarco_pulito.txt,10597,8889
+Oratoria,Dionisioalicarnasseo_pulito.txt,229426,186477
+Oratoria,Elioaristide_pulito.txt,280709,230144
+Oratoria,Eschine_pulito.txt,44478,38115
+Oratoria,Giulianoapostata_pulito.txt,61417,50701
+Oratoria,Gorgia_pulito.txt,6748,5300
+Oratoria,Imerio_pulito.txt,71934,58149
+Oratoria,Iperide_pulito.txt,18039,13125
+Oratoria,Iseo_pulito.txt,32576,27159
+Oratoria,Isocrate_pulito.txt,112172,94121
+Oratoria,Libanio_pulito.txt,439364,357954
+Oratoria,Licurgo_pulito.txt,10816,9132
+Oratoria,Lisia_pulito.txt,56096,48359
+Oratoria,Luciano_pulito.txt,44680,34844
+Oratoria,Pseudoluciano_pulito.txt,5111,4003
+Oratoria,Sinesio_pulito.txt,18211,14214
+Poesia bucolica,Bione_pulito.txt,951,675
+Poesia bucolica,Mosco_pulito.txt,3407,2365
+Poesia bucolica,Teocrito_pulito.txt,19360,12394
+Poesia epico-didascalica,Arato_pulito.txt,7718,5316
+Poesia epico-didascalica,Esiodo_pulito.txt,12769,11265
+Poesia epico-didascalica,Nicandro_pulito.txt,10468,5694
+Poesia epico-didascalica,Oppianodianazarbo_pulito.txt,22751,15203
+Poesia epico-didascalica,Oppianodiapamea_pulito.txt,13483,8755
+Poesia epico-didascalica,Orfica_pulito.txt,4960,3612
+Prosa erudita e miscellanea,Anonimodelsublime_pulito.txt,12705,9757
+Prosa erudita e miscellanea,Ateneo_pulito.txt,274367,200116
+Prosa erudita e miscellanea,Diogenelaerzio_pulito.txt,1054842,794979
+Prosa erudita e miscellanea,Eliano_pulito.txt,38534,31143
+Prosa erudita e miscellanea,Eustazio_pulito.txt,5556951,4295892
+Prosa erudita e miscellanea,Galeno_pulito.txt,628668,473214
+Prosa erudita e miscellanea,Giuliopolluce_pulito.txt,120020,78086
+Prosa erudita e miscellanea,Luciano_pulito.txt,74431,57589
+Prosa erudita e miscellanea,Plutarco_pulito.txt,541688,418723
+Prosa erudita e miscellanea,Polieno_pulito.txt,336760,271125
+Prosa erudita e miscellanea,Porfirio_pulito.txt,421416,325038
+Prosa erudita e miscellanea,Pseudoapollodoro_pulito.txt,37520,29525
+Prosa erudita e miscellanea,Simplicio_pulito.txt,4175608,3283437
+Prosa erudita e miscellanea,Teofrasto_pulito.txt,11433,8871
+Romanzo,AchilleTazio_pulito.txt,41869,33695
+Romanzo,Caritone_pulito.txt,34914,27950
+Romanzo,Eliodoro_pulito.txt,76350,59224
+Romanzo,Longosofista_pulito.txt,19824,15311
+Romanzo,Luciano_pulito.txt,11171,8803
+Romanzo,Pseudoluciano_pulito.txt,9642,7840
+Romanzo,Senofonte_pulito.txt,79290,66943
+Romanzo,Senofonteefesio_pulito.txt,16547,13182
+Satira e parodia,Eroda_pulito.txt,5017,2659
+Satira e parodia,Giulianoapostata_pulito.txt,58944,47881
+Satira e parodia,Luciano_pulito.txt,161454,122233
+Satira e parodia,Omero_pulito.txt,1871,1390
+Satira e parodia,Pseudoluciano_pulito.txt,85497,64021
+Scienza e tecnica,Archimede_pulito.txt,121273,83827
+Scienza e tecnica,Aristidequintiliano_pulito.txt,29832,21041
+Scienza e tecnica,Aristossenoditaranto_pulito.txt,26784,20524
+Scienza e tecnica,Aristotele_pulito.txt,588189,458800
+Scienza e tecnica,Arriano_pulito.txt,9100,7130
+Scienza e tecnica,Artemidoro_pulito.txt,64507,51284
+Scienza e tecnica,Corpoippocratico_pulito.txt,373779,255127
+Scienza e tecnica,Diofanto_pulito.txt,49758,32999
+Scienza e tecnica,Dionisiotrace_pulito.txt,4375,3053
+Scienza e tecnica,Dioscoride_pulito.txt,150356,85563
+Scienza e tecnica,Efestione_pulito.txt,15785,10737
+Scienza e tecnica,Eliano_pulito.txt,127411,97556
+Scienza e tecnica,Elioaristide_pulito.txt,22689,18443
+Scienza e tecnica,Eneatattico_pulito.txt,13999,10785
+Scienza e tecnica,Erone_pulito.txt,191353,134208
+Scienza e tecnica,Euclide_pulito.txt,412443,271556
+Scienza e tecnica,Galeno_pulito.txt,2042800,1500016
+Scienza e tecnica,Libanio_pulito.txt,64614,52916
+Scienza e tecnica,Senofonte_pulito.txt,33880,26594
+Scienza e tecnica,Sinesio_pulito.txt,1729,1307
+Scienza e tecnica,Teofrasto_pulito.txt,138768,103628
+Scienza e tecnica,Tolomeo_pulito.txt,512038,371858
+Storiografia,Appiano_pulito.txt,225305,185659
+Storiografia,Arriano_pulito.txt,187910,152386
+Storiografia,Cassiodione_pulito.txt,429480,342737
+Storiografia,Diodorosiculo_pulito.txt,538873,448592
+Storiografia,Dionisioalicarnasseo_pulito.txt,284310,237646
+Storiografia,Erodiano_pulito.txt,54954,43947
+Storiografia,Erodoto_pulito.txt,208977,168331
+Storiografia,Giuseppeflavio_pulito.txt,436865,359202
+Storiografia,Polibio_pulito.txt,310398,267643
+Storiografia,Porfirio_pulito.txt,6687,5223
+Storiografia,Procopiodicesarea_pulito.txt,317690,249040
+Storiografia,Senofonte_pulito.txt,123686,103256
+Storiografia,Tucidide_pulito.txt,154458,127284
+Storiografia,Zonara_pulito.txt,572417,455768
+Tragedia,Eschilo_pulito.txt,49265,38053
+Tragedia,Euripide_pulito.txt,164069,113166
+Tragedia,Licofrone_pulito.txt,7461,4274
+Tragedia,Sofocle_pulito.txt,75469,55867

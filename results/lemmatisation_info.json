@@ -1,0 +1,12 @@
+{
+  "stanza_version": "1.15.1",
+  "language": "grc",
+  "processors": "tokenize,lemma",
+  "models": {
+    "tokenize": "perseus_nocharlm.pt",
+    "lemma": "perseus_nocharlm.pt"
+  },
+  "input_normalised_to_nfc": true,
+  "treebank_dictionary": "form_lemma.tsv",
+  "sentences_per_block": 200
+}
