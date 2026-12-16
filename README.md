@@ -14,8 +14,11 @@ sentiment analysis*.
 
 > **Status, December 2026: one more run to go.** These results come from a
 > lemmatisation without Stanza's part-of-speech tagger, which the [Checks](#checks)
-> show is worth adding, and from the texts as downloaded in 2025. A final run with
-> both changes is under way; the figures below will be replaced by it.
+> show is worth adding. A final run with the tagger is under way, on the same texts
+> as downloaded and cleaned in 2025: the source site, poesialatina.it, was offline in
+> December 2026, so the texts could not yet be downloaded again with the corrected
+> cleaning (see [What changed](#what-changed-since-the-course-report), point 1). The
+> figures below will be replaced by those of the final run.
 
 | | |
 |---|---|
@@ -254,7 +257,8 @@ exactly from the 2025 files (`analyze --no-unicode-normalization`). Since then:
    - *Cleaning.* The filter that keeps Greek letters left out ά έ ή ί ΐ ΰ in their
      tonos form, so those letters were deleted wherever a source page used it: about
      71,000 words lost a vowel (ἀπεκρίθη became ἀπεκρθη), most of them in Euclid,
-     Galen and the New Testament. The filter is fixed; the texts used here are still those of 2025 and have to be downloaded again for the fix to take effect.
+     Galen and the New Testament. The filter is fixed, but the texts used here are still those of 2025: the fix
+     takes effect only when they are downloaded again, which waits for poesialatina.it, offline in December 2026.
    - *Lemmatisation.* The oxia form is unknown to Stanza. The text is now converted
      before Stanza sees it.
    - *Matching.* The lexicon uses tonos and the 2025 lemmas mixed both, so an exact
@@ -275,7 +279,10 @@ exactly from the 2025 files (`analyze --no-unicode-normalization`). Since then:
 
 The simplest way is Google Colab:
 [open `notebooks/final_run_2026.ipynb`](https://colab.research.google.com/github/iolefassari/ancient-greek-sentiment-atlas/blob/main/notebooks/final_run_2026.ipynb),
-choose a GPU runtime and run all cells. It keeps the downloaded and lemmatised texts on Google Drive, so a run
+choose a GPU runtime and run all cells. Its first cell chooses the texts: `TEXTS = "download"` downloads them
+from poesialatina.it with the corrected cleaning; `TEXTS = "2025"`, the setting used while the site was offline,
+copies the texts as cleaned in September 2025 from the author's Google Drive, which is not public (see
+[Data and licences](#data-and-licences)). The notebook keeps the texts and the lemmas on Google Drive, so a run
 that is interrupted resumes where it stopped. On your own machine:
 
 ```bash

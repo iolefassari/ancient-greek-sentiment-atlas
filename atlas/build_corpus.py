@@ -14,6 +14,10 @@ requests") is tried twice more, after 5 and 15 seconds. If it still fails, the a
 is not written, so that the next run tries the author again, and the script ends with
 an error once the other authors are done. A page the site reports as missing is
 skipped and listed in `missing_pages.csv` in the output folder.
+
+The run stops early if the site seems to be down: after 5 pages in a row that could
+not be downloaded, or 100 pages in a row that the site reports as missing (more than
+any one author has), as happens when the site is offline or has moved its texts.
 """
 
 import argparse
@@ -31,6 +35,9 @@ from .cleaning import clean_text
 
 GREEK_LETTER = re.compile(r"[α-ω]")
 MAX_FAILURES_IN_A_ROW = 5
+# Pages in a row reported as missing before the site is taken to be offline or moved: more
+# than the pages of any one author (92, Diogenes Laertius), so one lost author does not stop it.
+MAX_MISSING_IN_A_ROW = 100
 TEMPORARY_STATUS = {429, 500, 502, 503, 504}  # worth asking again
 RETRY_WAITS = (5, 15)  # seconds before the second and the third attempt
 MISSING_PAGES = "missing_pages.csv"
@@ -77,7 +84,8 @@ def read_sources(csv_path):
 
 
 def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2025=False,
-                  failures=None, missing=None, waits=RETRY_WAITS, sleep=time.sleep):
+                  failures=None, missing=None, waits=RETRY_WAITS, sleep=time.sleep,
+                  not_found=None):
     """Download every page of one author and return the cleaned text.
 
     `failures` counts the pages in a row that could not be downloaded, across authors
@@ -85,9 +93,11 @@ def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2
     the site is taken to be down and `SourceUnreachable` is raised. Otherwise a page
     that failed for a temporary reason raises `TemporaryFailure` once the author's other
     pages are done. A page the site reports as missing is skipped and appended to
-    `missing` as (url, reason).
+    `missing` as (url, reason); `not_found` counts such pages in a row, across authors,
+    and at `MAX_MISSING_IN_A_ROW` raises `SourceUnreachable` too.
     """
     failures = [0] if failures is None else failures
+    not_found = [0] if not_found is None else not_found
     missing = [] if missing is None else missing
     paragraphs = []
     failed = []
@@ -99,16 +109,23 @@ def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2
             status = error.response.status_code if error.response is not None else error
             missing.append((url, str(status)))
             failures[0] = 0  # the site answered
+            not_found[0] += 1
+            if not_found[0] >= MAX_MISSING_IN_A_ROW:
+                raise SourceUnreachable(
+                    f"{not_found[0]} pages in a row are reported as missing, the last {url}: "
+                    "the site may be offline or may have moved its texts") from error
             sleep(delay)
             continue
         except TemporaryFailure as error:
             failures[0] += 1
             if failures[0] >= MAX_FAILURES_IN_A_ROW:
-                raise SourceUnreachable(str(error)) from error
+                raise SourceUnreachable(
+                    f"{failures[0]} pages in a row could not be downloaded, the last {error}; "
+                    "the site does not answer") from error
             print(f"  no answer for {url}, author left for the next run ({error})")
             failed.append(url)
             continue
-        failures[0] = 0
+        failures[0] = not_found[0] = 0
 
         soup = BeautifulSoup(response.content, "html.parser")
         container = soup.find("div", class_="testo") or soup.body
@@ -147,7 +164,7 @@ def build_corpus(sources_csv, out_dir, delay=1.0, user_agent="Mozilla/5.0", only
     sources = read_sources(sources_csv)
     if only:
         sources = {key: urls for key, urls in sources.items() if key[0] in only}
-    failures = [0]
+    failures, not_found = [0], [0]
     left = []
     for (genre, author), urls in tqdm(sources.items(), desc="Authors"):
         out_path = os.path.join(out_dir, genre, f"{author}.txt")
@@ -159,9 +176,9 @@ def build_corpus(sources_csv, out_dir, delay=1.0, user_agent="Mozilla/5.0", only
         try:
             text = scrape_author(urls, delay=delay, user_agent=user_agent,
                                  as_in_2025=as_in_2025, failures=failures, missing=missing,
-                                 waits=waits, sleep=sleep)
-        except SourceUnreachable:
-            print("\nThe source site does not answer. Nothing is lost: run the command again "
+                                 waits=waits, sleep=sleep, not_found=not_found)
+        except SourceUnreachable as error:
+            print(f"\nThe run stopped: {error}. Nothing is lost: run the command again "
                   "later and it resumes from this author.")
             return False
         except TemporaryFailure as error:

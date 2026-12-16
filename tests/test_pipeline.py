@@ -300,3 +300,26 @@ def test_the_run_stops_when_the_site_is_down(tmp_path, monkeypatch):
     assert len(set(site.requests)) == build_corpus.MAX_FAILURES_IN_A_ROW
     assert not (tmp_path / "clean").exists() or not any((tmp_path / "clean").rglob("*.txt"))
 
+
+def test_the_run_stops_when_every_page_is_missing(tmp_path, monkeypatch):
+    # an offline or reorganised site answers "not found" for every page
+    limit = build_corpus.MAX_MISSING_IN_A_ROW
+    urls = [f"u{i}" for i in range(limit + 20)]
+    complete, site, _ = corpus_run(tmp_path, monkeypatch, {url: [404] for url in urls},
+                                   {"Omero": urls[:60], "Esiodo": urls[60:]})
+    assert not complete
+    assert len(site.requests) == limit
+    assert not any((tmp_path / "clean").rglob("*.txt"))
+
+
+def test_missing_pages_between_found_ones_do_not_stop_the_run(tmp_path, monkeypatch):
+    limit = build_corpus.MAX_MISSING_IN_A_ROW
+    missing = [f"m{i}" for i in range(2 * limit - 2)]
+    scripts = {url: [404] for url in missing}
+    scripts["found"] = [200]
+    urls = missing[:limit - 1] + ["found"] + missing[limit - 1:]
+    complete, site, _ = corpus_run(tmp_path, monkeypatch, scripts, {"Omero": urls})
+    assert complete
+    assert len(site.requests) == len(urls)
+    assert (tmp_path / "clean" / "Epica" / "Omero.txt").exists()
+
