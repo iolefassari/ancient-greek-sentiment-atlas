@@ -30,11 +30,12 @@ Reports, in the output folder: `archive_report.csv` (one row per file rebuilt),
 (pages the archive does not hold). The corrected text of pages that could not be
 checked is kept for inspection in a sibling folder `<out>_candidates`, and is not used.
 
-With `--keep-pages FOLDER` every page is also saved as downloaded, under the path it
-had on the site (`<folder>/<source_folder>/<page>.html`, listed with its copy's date in
-`<folder>/pages_index.csv`, where a page the archive does not hold is listed without a
-file), and a later run reads the pages from there instead of downloading them: the
-corpus can then be built again, with any cleaning, offline.
+With `--keep-pages FOLDER` every page is also saved as soon as it is downloaded, under
+the path it had on the site (`<folder>/<source_folder>/<page>.html`, listed with its
+copy's date in `<folder>/pages_index.csv`, where a page the archive does not hold is
+listed without a file), and a later run reads the pages from there instead of
+downloading them, asking again only for the pages that were missing: the corpus can
+then be built again, with any cleaning, offline.
 """
 
 import argparse
@@ -268,9 +269,9 @@ class KeptPages:
 
     def put(self, url, answer):
         """Keep a page as downloaded, or the fact that the archive does not hold it."""
-        if url in self.index:
-            return
         final_url, memento, content = answer
+        if url in self.index and (self.index[url]["file"] or not content):
+            return  # already kept, or still missing
         relative = ""
         if content:
             relative = self.files.get(url) or re.sub(r"[^\w.-]+", "_", url) + ".html"
@@ -336,7 +337,7 @@ def rebuild(sources_csv, texts_2025, out_dir, timestamp, select="tonos", also=()
             pages = download_pages(urls, delay=delay, user_agent=user_agent, timeout=timeout,
                                    failures=failures, missing=missing, waits=waits, sleep=sleep,
                                    not_found=not_found, via=lambda url: archive_url(url, timestamp),
-                                   saved=kept.get if kept else None)
+                                   saved=kept.get if kept else None, keep=kept.put if kept else None)
         except SourceUnreachable as error:
             print(f"\nThe run stopped: {error}. Nothing is lost: run the command again "
                   "later and it resumes from this file.")
@@ -347,9 +348,6 @@ def rebuild(sources_csv, texts_2025, out_dir, timestamp, select="tonos", also=()
             continue
         if missing:
             record_missing(out_dir, genre, author_name(name), missing)
-        if kept:
-            for url, paragraphs, answer in pages:
-                kept.put(url, answer)
 
         text_2025 = read_text(texts_2025, genre, name)
         tokens_2025 = text_2025.split()

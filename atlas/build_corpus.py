@@ -98,7 +98,7 @@ def clean_paragraphs(paragraphs, as_in_2025=False):
 
 def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failures=None,
                    missing=None, waits=RETRY_WAITS, sleep=time.sleep, not_found=None, via=None,
-                   saved=None):
+                   saved=None, keep=None):
     """Download the pages of one author; return [(url, paragraphs, answer)] in order.
 
     `paragraphs` is None for a page the site reports as missing; `answer` is (the URL
@@ -107,7 +107,10 @@ def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failur
     given, maps a source URL to the URL actually requested (a copy of the page in a web
     archive). `saved`, if given, is called with each URL first and may return a page
     kept from an earlier run as (final URL, Memento-Datetime, bytes), used instead of
-    downloading; empty bytes mean the earlier run found the page missing.
+    downloading; empty bytes mean the earlier run found the page missing, and the page
+    is asked for again, but counts as missing if the request gets no answer. `keep`, if
+    given, is called with (url, answer) as soon as a page is downloaded or found
+    missing, so that nothing is lost if a later page of the author fails.
 
     `failures` counts the pages in a row that could not be downloaded, across authors
     (a one-item list, so that the count outlives the call); at `MAX_FAILURES_IN_A_ROW`
@@ -124,13 +127,10 @@ def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failur
     failed = []
     for url in urls:
         kept = saved(url) if saved else None
-        if kept is not None:
-            if kept[2]:
-                pages.append((url, page_paragraphs(kept[2]), kept))
-            else:
-                missing.append((url, "missing in the earlier run"))
-                pages.append((url, None, kept))
+        if kept is not None and kept[2]:
+            pages.append((url, page_paragraphs(kept[2]), kept))
             continue
+        missing_before = kept is not None  # found missing in an earlier run: asked for once more
         try:
             response = fetch(via(url) if via else url, user_agent, timeout, waits, sleep)
         except requests.HTTPError as error:
@@ -144,9 +144,16 @@ def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failur
                     f"{not_found[0]} pages in a row are reported as missing, the last {url}: "
                     "the site may be offline or may have moved its texts") from error
             pages.append((url, None, ("", "", b"")))
+            if keep:
+                keep(url, ("", "", b""))
             sleep(delay)
             continue
         except TemporaryFailure as error:
+            if missing_before:
+                print(f"  no answer for {url}, missing in the earlier run: still counted as missing")
+                missing.append((url, "missing in the earlier run; no answer now"))
+                pages.append((url, None, kept))
+                continue
             failures[0] += 1
             if failures[0] >= MAX_FAILURES_IN_A_ROW:
                 raise SourceUnreachable(
@@ -156,8 +163,10 @@ def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failur
             failed.append(url)
             continue
         failures[0] = not_found[0] = 0
-        pages.append((url, page_paragraphs(response.content),
-                      (response.url or "", response.headers.get("Memento-Datetime", ""), response.content)))
+        answer = (response.url or "", response.headers.get("Memento-Datetime", ""), response.content)
+        pages.append((url, page_paragraphs(response.content), answer))
+        if keep:
+            keep(url, answer)
         sleep(delay)  # be polite to the source server
     if failed:
         raise TemporaryFailure(f"{len(failed)} of {len(urls)} pages could not be downloaded")

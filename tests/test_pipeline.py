@@ -490,8 +490,46 @@ def test_every_file_can_be_checked_and_the_pages_kept_for_next_time(tmp_path, mo
     complete, site = archive_run(tmp_path, monkeypatch, authors, {"u1": TONOS_PAGE, "u2": OXIA_PAGE, "u3": OXIA_PAGE},
                                  {"Omero": TONOS_2025, "Esiodo": OXIA_2025}, scripts={"u3": [404]}, select="all",
                                  keep_pages=str(kept))
-    assert complete and site.requests == []
+    assert complete and site.requests == ["https://web.archive.org/web/20251118id_/u3"]  # the missing one only
     rows = {row["file"]: row for row in read_report(tmp_path)}
     assert (rows["Esiodo_pulito.txt"]["status"], rows["Esiodo_pulito.txt"]["pages_missing"]) == ("unchanged", "1")
     assert rows["Omero_pulito.txt"]["status"] == "rebuilt" and rows["Omero_pulito.txt"]["captures_from"] == "20251118"
     assert (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8") == "λέγει ὁ ἄνθρωπος .\nκαὶ ἀπεκρίθη ὁ λόγος ."
+
+
+def test_pages_are_kept_as_they_come_and_missing_ones_asked_for_again(tmp_path, monkeypatch):
+    kept = tmp_path / "pages"
+    texts = ("Λέγει ὁ ἄνθρωπος.", "Οὐλομένην ὁ ἄνθρωπος.", "Καὶ ἀπεκρίθη ὁ λόγος" + " καὶ ἄλλος λόγος" * 7 + ".")
+    pages = {f"u{i}": html(text) for i, text in enumerate(texts, 1)}
+    text_2025 = one_sentence_per_line(" ".join(clean_text(text, as_in_2025=True) for text in texts))
+    down = build_corpus.requests.ConnectionError("down")
+    # first run: page 2 is missing, page 3 gets no answer: the author is left for the next run
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2", "u3"]}, pages, {"Omero": text_2025},
+                                 scripts={"u2": [404], "u3": [down]}, select="all", keep_pages=str(kept))
+    assert not complete and not (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").exists()
+    assert (kept / "Omero" / "u1.html").exists() and not (kept / "Omero" / "u3.html").exists()
+    # second run: page 1 comes from the kept copy, page 2 is asked for once more, page 3 answers now
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2", "u3"]}, pages, {"Omero": text_2025},
+                                 scripts={"u2": [404]}, select="all", keep_pages=str(kept))
+    assert complete
+    assert site.requests == [archive_corpus.archive_url("u2", "20251118"), archive_corpus.archive_url("u3", "20251118")]
+    [row] = read_report(tmp_path)
+    assert (row["status"], row["pages_replaced"], row["pages_missing"]) == ("rebuilt in part", "2", "1")
+    # third run, the archive down: the missing page stays missing and nothing else is asked for
+    shutil.rmtree(tmp_path / "clean")
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2", "u3"]}, pages, {"Omero": text_2025},
+                                 scripts={"u1": [down], "u2": [down], "u3": [down]}, select="all", keep_pages=str(kept))
+    assert complete and set(site.requests) == {archive_corpus.archive_url("u2", "20251118")}  # tried, with retries
+    [row] = read_report(tmp_path)
+    assert (row["status"], row["pages_missing"]) == ("rebuilt in part", "1")
+    # a page missing before and found now is kept from then on
+    shutil.rmtree(tmp_path / "clean")
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2", "u3"]}, pages, {"Omero": text_2025},
+                                 select="all", keep_pages=str(kept))
+    assert complete and (kept / "Omero" / "u2.html").exists()
+    assert site.requests == [archive_corpus.archive_url("u2", "20251118")]
+    [row] = read_report(tmp_path)
+    assert (row["status"], row["pages_replaced"], row["pages_missing"]) == ("rebuilt", "3", "0")
+    with open(kept / archive_corpus.PAGES_INDEX, encoding="utf-8", newline="") as handle:
+        rows = [row for row in csv.DictReader(handle) if row["url"] == "u2"]
+    assert [row["file"] for row in rows] == ["", os.path.join("Omero", "u2.html")]
