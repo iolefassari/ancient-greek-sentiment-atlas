@@ -14,11 +14,18 @@ sentiment analysis*.
 
 > **Status, December 2026: one more run to go.** These results come from a
 > lemmatisation without Stanza's part-of-speech tagger, which the [Checks](#checks)
-> show is worth adding. A final run with the tagger is under way, on the same texts
-> as downloaded and cleaned in 2025: the source site, poesialatina.it, was offline in
-> December 2026, so the texts could not yet be downloaded again with the corrected
-> cleaning (see [What changed](#what-changed-since-the-course-report), point 1). The
-> figures below will be replaced by those of the final run.
+> show is worth adding. A run with the tagger, on the texts as downloaded and cleaned
+> in 2025, was completed on 16 December; its figures are not published yet, for two
+> reasons. The source site, poesialatina.it, went offline in late 2025, and the 2025
+> cleaning had deleted accented vowels from 21 of the 184 author files (see [What
+> changed](#what-changed-since-the-course-report), point 1): the whole corpus is being
+> checked, page by page, against the Wayback Machine's copies of the pages, and
+> corrected where a copy reproduces the 2025 text (`atlas/archive_corpus.py`). And a
+> review of the lemmas
+> found that Latin editorial notes turned into pseudo-Greek words (`fr.` into φρ,
+> lemmatised as φρίσσω) and that the tagger mislemmatises some frequent forms; the
+> handling of both is being decided. The figures below will be replaced by those of
+> the final run.
 
 | | |
 |---|---|
@@ -31,7 +38,7 @@ sentiment analysis*.
 
 | Path | Content |
 |---|---|
-| `atlas/` | The pipeline in four steps, `build_corpus.py`, `lemmatize.py`, `analyze.py`, `plots.py`; three checks, `evaluate.py`, `audit.py` and `robustness.py`; and the helpers `cleaning.py`, `lexicon.py`, `treebanks.py` |
+| `atlas/` | The pipeline in four steps, `build_corpus.py`, `lemmatize.py`, `analyze.py`, `plots.py`; `archive_corpus.py`, which rebuilds damaged files from the Wayback Machine; three checks, `evaluate.py`, `audit.py` and `robustness.py`; and the helpers `cleaning.py`, `lexicon.py`, `treebanks.py` |
 | `lexicon/` | The affective lexicon as JSON and CSV, with its own README |
 | `corpus/` | `sources.csv`, the 1,993 source pages with author and genre; `genres.csv`, the English genre labels; a README on how the genres are named. The texts themselves are not in the repository |
 | `results/` | Result tables (CSV), the record of the lemmatisation run, and figures |
@@ -63,6 +70,21 @@ Cleaning (`atlas/cleaning.py`) lower-cases the text, removes brackets, line numb
 and critical signs, maps the Latin and Cyrillic look-alike letters left by OCR to
 their Greek equivalents, brings the text to one Unicode normal form (NFC) and sets
 punctuation off as separate tokens.
+
+**Rebuilding from the archive** (`atlas/archive_corpus.py`). The site went offline
+before the texts could be downloaded again with the corrected cleaning, but the
+Wayback Machine holds copies of its pages. The script takes every author file,
+downloads the archive's copy of each of its pages (the one nearest to 18 November
+2025), and cleans it twice: as in 2025 and with the corrected cleaning. A page is
+used only when its text cleaned as in 2025 is found, word for word, in the 2025 file,
+and only that stretch is replaced, so the corrected cleaning restores the vowels
+deleted in 2025 and changes nothing else; a page without a copy in the archive, or
+whose copy does not reproduce the 2025 text, keeps its 2025 text and is reported
+(`checks/archive_report.csv`, `checks/archive_pages.csv`). The result is a complete
+corpus with the same genres, authors and pages as in 2025: a file in which no letter
+changes is the 2025 file byte for byte, so its lemmas need no new run. Every page is
+also saved as downloaded (`data/pages/` on the author's Drive, with the date of each
+copy), so that the corpus can be built again, with any cleaning, without the archive.
 
 ### 2. Lemmatisation
 
@@ -244,7 +266,10 @@ These matter for how far the numbers can be trusted.
   woman with an author file of her own. Her file holds only the first fragments of the source page (780 words): fr. 31, 44, 94 and 96 are missing.
 - **Cleaning residue.** Speaker labels of plays and dialogues stay in the text as
   words. Latin-script words in the source pages are turned into Greek letters
-  instead of being dropped. The texts are those downloaded in 2025, so the vowels deleted then (see below) are still missing.
+  instead of being dropped, so editorial notes become pseudo-Greek words (`fr.`
+  becomes φρ, which the tagger lemmatises as φρίσσω): their handling is under
+  review. The texts are those downloaded in 2025, so the vowels deleted then (see
+  below) are still missing in the figures above.
 
 ## What changed since the course report
 
@@ -256,9 +281,12 @@ exactly from the 2025 files (`analyze --no-unicode-normalization`). Since then:
    [Checks](#checks) went unnoticed at three points.
    - *Cleaning.* The filter that keeps Greek letters left out ά έ ή ί ΐ ΰ in their
      tonos form, so those letters were deleted wherever a source page used it: about
-     71,000 words lost a vowel (ἀπεκρίθη became ἀπεκρθη), most of them in Euclid,
-     Galen and the New Testament. The filter is fixed, but the texts used here are still those of 2025: the fix
-     takes effect only when they are downloaded again, which waits for poesialatina.it, offline in December 2026.
+     71,000 words lost a vowel (ἀπεκρίθη became ἀπεκρθη), in 21 author files, most of
+     them in Euclid (one word in fifteen), Galen and the New Testament. The filter is
+     fixed, but the texts used here are still those of 2025. The site being offline,
+     the corpus is checked and corrected against the Wayback Machine's copies of the
+     pages (`atlas/archive_corpus.py`, see [Corpus](#1-corpus)); the other 163 files
+     have nothing to correct and stay as they are.
    - *Lemmatisation.* The oxia form is unknown to Stanza. The text is now converted
      before Stanza sees it.
    - *Matching.* The lexicon uses tonos and the 2025 lemmas mixed both, so an exact
@@ -279,16 +307,19 @@ exactly from the 2025 files (`analyze --no-unicode-normalization`). Since then:
 
 The simplest way is Google Colab:
 [open `notebooks/final_run_2026.ipynb`](https://colab.research.google.com/github/iolefassari/ancient-greek-sentiment-atlas/blob/main/notebooks/final_run_2026.ipynb),
-choose a GPU runtime and run all cells. Its first cell chooses the texts: `TEXTS = "download"` downloads them
-from poesialatina.it with the corrected cleaning; `TEXTS = "2025"`, the setting used while the site was offline,
-copies the texts as cleaned in September 2025 from the author's Google Drive, which is not public (see
-[Data and licences](#data-and-licences)). The notebook keeps the texts and the lemmas on Google Drive, so a run
+choose a GPU runtime and run all cells. Its first cell chooses the texts: `TEXTS = "archive"` (the setting now) takes the
+texts as cleaned in September 2025 from the author's Google Drive, which is not public (see
+[Data and licences](#data-and-licences)), checks and corrects them against the Wayback Machine's copies of the
+pages, and lemmatises only the files that change; `TEXTS = "2025"` takes the 2025 texts as they are;
+`TEXTS = "download"` downloads the pages again from poesialatina.it with the corrected cleaning, when the site
+is online. The notebook keeps the texts and the lemmas on Google Drive, so a run
 that is interrupted resumes where it stopped. On your own machine:
 
 ```bash
 pip install -r requirements.txt
 
 python -m atlas.build_corpus     # 1. downloads the 1,993 pages, one second apart
+                                 #    (or atlas.archive_corpus: the 2025 texts checked against the archive)
 python -m atlas.treebanks        #    builds the form-to-lemma dictionary (needs git)
 python -m atlas.evaluate         #    check: compares the ways of lemmatising
 python -m atlas.lemmatize --dictionary data/treebank/form_lemma.tsv

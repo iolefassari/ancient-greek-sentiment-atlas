@@ -83,10 +83,31 @@ def read_sources(csv_path):
     return sources
 
 
-def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2025=False,
-                  failures=None, missing=None, waits=RETRY_WAITS, sleep=time.sleep,
-                  not_found=None):
-    """Download every page of one author and return the cleaned text.
+def page_paragraphs(html):
+    """The text of every paragraph of a source page, as the 2025 notebook took it."""
+    soup = BeautifulSoup(html, "html.parser")
+    container = soup.find("div", class_="testo") or soup.body
+    return [paragraph.get_text() for paragraph in container.find_all("p")] if container else []
+
+
+def clean_paragraphs(paragraphs, as_in_2025=False):
+    """Clean the paragraphs of a page and keep those with Greek text, in order."""
+    cleaned = [clean_text(paragraph, as_in_2025=as_in_2025) for paragraph in paragraphs]
+    return [text for text in cleaned if GREEK_LETTER.search(text)]
+
+
+def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failures=None,
+                   missing=None, waits=RETRY_WAITS, sleep=time.sleep, not_found=None, via=None,
+                   saved=None):
+    """Download the pages of one author; return [(url, paragraphs, answer)] in order.
+
+    `paragraphs` is None for a page the site reports as missing; `answer` is (the URL
+    the page was finally served from, the Memento-Datetime header if any, the page as
+    downloaded), which tells a web archive's copy apart from the live page. `via`, if
+    given, maps a source URL to the URL actually requested (a copy of the page in a web
+    archive). `saved`, if given, is called with each URL first and may return a page
+    kept from an earlier run as (final URL, Memento-Datetime, bytes), used instead of
+    downloading; empty bytes mean the earlier run found the page missing.
 
     `failures` counts the pages in a row that could not be downloaded, across authors
     (a one-item list, so that the count outlives the call); at `MAX_FAILURES_IN_A_ROW`
@@ -99,11 +120,19 @@ def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2
     failures = [0] if failures is None else failures
     not_found = [0] if not_found is None else not_found
     missing = [] if missing is None else missing
-    paragraphs = []
+    pages = []
     failed = []
     for url in urls:
+        kept = saved(url) if saved else None
+        if kept is not None:
+            if kept[2]:
+                pages.append((url, page_paragraphs(kept[2]), kept))
+            else:
+                missing.append((url, "missing in the earlier run"))
+                pages.append((url, None, kept))
+            continue
         try:
-            response = fetch(url, user_agent, timeout, waits, sleep)
+            response = fetch(via(url) if via else url, user_agent, timeout, waits, sleep)
         except requests.HTTPError as error:
             print(f"  page not available: {url} ({error})")
             status = error.response.status_code if error.response is not None else error
@@ -114,6 +143,7 @@ def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2
                 raise SourceUnreachable(
                     f"{not_found[0]} pages in a row are reported as missing, the last {url}: "
                     "the site may be offline or may have moved its texts") from error
+            pages.append((url, None, ("", "", b"")))
             sleep(delay)
             continue
         except TemporaryFailure as error:
@@ -126,18 +156,23 @@ def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2
             failed.append(url)
             continue
         failures[0] = not_found[0] = 0
-
-        soup = BeautifulSoup(response.content, "html.parser")
-        container = soup.find("div", class_="testo") or soup.body
-        for paragraph in container.find_all("p") if container is not None else []:
-            cleaned = clean_text(paragraph.get_text(), as_in_2025=as_in_2025)
-            if GREEK_LETTER.search(cleaned):
-                paragraphs.append(cleaned)
-
+        pages.append((url, page_paragraphs(response.content),
+                      (response.url or "", response.headers.get("Memento-Datetime", ""), response.content)))
         sleep(delay)  # be polite to the source server
     if failed:
         raise TemporaryFailure(f"{len(failed)} of {len(urls)} pages could not be downloaded")
-    return " ".join(paragraphs)
+    return pages
+
+
+def scrape_author(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, as_in_2025=False,
+                  failures=None, missing=None, waits=RETRY_WAITS, sleep=time.sleep,
+                  not_found=None):
+    """Download every page of one author and return the cleaned text (see `download_pages`)."""
+    pages = download_pages(urls, delay=delay, user_agent=user_agent, timeout=timeout,
+                           failures=failures, missing=missing, waits=waits, sleep=sleep,
+                           not_found=not_found)
+    return " ".join(text for _, paragraphs, _ in pages if paragraphs is not None
+                    for text in clean_paragraphs(paragraphs, as_in_2025))
 
 
 def one_sentence_per_line(text):

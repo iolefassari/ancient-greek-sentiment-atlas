@@ -2,11 +2,12 @@
 
 import csv
 import os
+import shutil
 from collections import Counter
 from types import SimpleNamespace
 
 from atlas import analyze, audit, evaluate, lemmatize, robustness, treebanks
-from atlas import build_corpus
+from atlas import archive_corpus, build_corpus
 from atlas.build_corpus import one_sentence_per_line
 from atlas.cleaning import clean_text
 from atlas.lexicon import build_maps, load_lexicon
@@ -224,10 +225,12 @@ PAGE = "<html><body><div class='testo'><p>Μῆνιν ἄειδε θεά.</p></d
 
 class FakeSite:
     """Stands in for `requests.get`: each URL answers with the next item of its script,
-    an HTTP status (with the page for 200) or an exception to raise; the last item repeats."""
+    an HTTP status (with the page for 200) or an exception to raise; the last item repeats.
+    `pages` gives a URL a page of its own, `final` the URL it answers from (a redirect)."""
 
-    def __init__(self, scripts):
+    def __init__(self, scripts, pages=None, final=None):
         self.scripts = {url: list(script) for url, script in scripts.items()}
+        self.pages, self.final = pages or {}, final or {}
         self.requests = []
 
     def get(self, url, headers=None, timeout=None):
@@ -237,8 +240,10 @@ class FakeSite:
         if isinstance(answer, Exception):
             raise answer
         response = build_corpus.requests.Response()
-        response.status_code, response.url, response.reason = answer, url, "test"
-        response._content = PAGE.encode("utf-8") if answer == 200 else b""
+        response.status_code, response.reason = answer, "test"
+        response.url = self.final.get(url, url)
+        page = self.pages.get(url, PAGE)
+        response._content = page.encode("utf-8") if answer == 200 else b""
         return response
 
 
@@ -323,3 +328,170 @@ def test_missing_pages_between_found_ones_do_not_stop_the_run(tmp_path, monkeypa
     assert len(site.requests) == len(urls)
     assert (tmp_path / "clean" / "Epica" / "Omero.txt").exists()
 
+
+
+# ---- rebuilding from the archive ------------------------------------------------------
+
+def html(*paragraphs):
+    return "<html><body><div class='testo'>" + "".join(f"<p>{p}</p>" for p in paragraphs) + "</div></body></html>"
+
+
+def archive_run(tmp_path, monkeypatch, authors, pages, texts_2025, scripts=None, final=None, **options):
+    """`authors` = {author: [urls]} (all in one genre), `pages` = {url: html}, `texts_2025` =
+    {author: text of the 2025 file}. Runs the rebuild against a fake archive."""
+    archived = {archive_corpus.archive_url(url, "20251118"): page for url, page in pages.items()}
+    scripts = {archive_corpus.archive_url(url, "20251118"): script for url, script in (scripts or {}).items()}
+    for url in archived:
+        scripts.setdefault(url, [200])
+    site = FakeSite(scripts, archived, final)
+    monkeypatch.setattr(build_corpus.requests, "get", site.get)
+    sources = tmp_path / "sources.csv"
+    with open(sources, "w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["genre", "author", "source_folder", "page", "url"])
+        for author, urls in authors.items():
+            writer.writerows(["Epica", author, author, url, url] for url in urls)
+    old = tmp_path / "clean_2025" / "Epica"
+    old.mkdir(parents=True, exist_ok=True)
+    for author, text in texts_2025.items():
+        (old / f"{author}_pulito.txt").write_text(text, encoding="utf-8")
+    complete = archive_corpus.rebuild(str(sources), str(tmp_path / "clean_2025"), str(tmp_path / "clean"),
+                                      "20251118", delay=0, sleep=lambda seconds: None, **options)
+    return complete, site
+
+
+def read_report(tmp_path, name=archive_corpus.REPORT):
+    with open(tmp_path / "clean" / name, encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+TONOS_PAGE = html("Λέγει ὁ ἄνθρωπος. Καὶ ἀπεκρίθη ὁ λόγος.")  # έ ί ό stored as tonos: έ ί lost in 2025
+TONOS_2025 = one_sentence_per_line(clean_text("Λέγει ὁ ἄνθρωπος. Καὶ ἀπεκρίθη ὁ λόγος.", as_in_2025=True))
+OXIA_TEXT = "Μῆνιν ἄειδε θε\u1f71. Οὐλομ\u1f73νην."  # acute accents as oxia: nothing was lost in 2025
+OXIA_PAGE = html(OXIA_TEXT)
+OXIA_2025 = one_sentence_per_line(clean_text(OXIA_TEXT, as_in_2025=True))
+
+
+def test_the_2025_text_tells_which_files_lost_vowels():
+    assert "λγει" in TONOS_2025 and "ἀπεκρθη" in TONOS_2025  # the damage of 2025
+    assert "λόγος" in TONOS_2025 and archive_corpus.damaged_in_2025(TONOS_2025)  # ό survived, as tonos
+    assert not archive_corpus.damaged_in_2025(OXIA_2025)
+
+
+def test_a_damaged_file_is_rebuilt_and_an_intact_one_copied(tmp_path, monkeypatch):
+    complete, site = archive_run(
+        tmp_path, monkeypatch, {"Omero": ["u1"], "Esiodo": ["u2"]}, {"u1": TONOS_PAGE, "u2": OXIA_PAGE},
+        {"Omero": TONOS_2025, "Esiodo": OXIA_2025},
+        final={archive_corpus.archive_url("u1", "20251118"): "https://web.archive.org/web/20251120093000id_/u1"})
+    assert complete
+    assert site.requests == ["https://web.archive.org/web/20251118id_/u1"]  # only the damaged file
+    rebuilt = (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert rebuilt == "λέγει ὁ ἄνθρωπος .\nκαὶ ἀπεκρίθη ὁ λόγος ."
+    assert (tmp_path / "clean" / "Epica" / "Esiodo_pulito.txt").read_text(encoding="utf-8") == OXIA_2025
+    [row] = read_report(tmp_path)
+    assert (row["file"], row["status"], row["pages_replaced"], row["words_changed"]) == \
+        ("Omero_pulito.txt", "rebuilt", "1", "2")
+    assert (row["captures_from"], row["captures_to"]) == ("20251120093000", "20251120093000")
+    [page] = read_report(tmp_path, archive_corpus.PAGES)
+    assert (page["status"], page["capture"], page["words_changed"]) == ("replaced", "20251120093000", "2")
+
+
+def test_a_control_file_stays_byte_for_byte(tmp_path, monkeypatch):
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1"], "Esiodo": ["u2"]},
+                                 {"u1": TONOS_PAGE, "u2": OXIA_PAGE},
+                                 {"Omero": TONOS_2025, "Esiodo": OXIA_2025}, controls=1)
+    assert complete and len(site.requests) == 2
+    assert (tmp_path / "clean" / "Epica" / "Esiodo_pulito.txt").read_bytes() == OXIA_2025.encode("utf-8")
+    rows = {row["file"]: row for row in read_report(tmp_path)}
+    assert rows["Esiodo_pulito.txt"]["status"] == "unchanged"
+    assert rows["Esiodo_pulito.txt"]["pages_unchanged"] == "1"
+
+
+def test_a_missing_page_keeps_its_2025_text_in_place(tmp_path, monkeypatch):
+    texts = ("Λέγει ὁ ἄνθρωπος.", "Οὐλομένην ὁ ἄνθρωπος.",
+             "Καὶ ἀπεκρίθη ὁ λόγος" + " καὶ ἄλλος λόγος" * 7 + ".")  # long enough to be looked for
+    first, middle, last = (html(text) for text in texts)
+    text_2025 = one_sentence_per_line(" ".join(clean_text(text, as_in_2025=True) for text in texts))
+    complete, _ = archive_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2", "u3"]},
+                              {"u1": first, "u2": middle, "u3": last}, {"Omero": text_2025},
+                              scripts={"u2": [404]})
+    assert complete
+    rebuilt = (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    expected = one_sentence_per_line(" ".join(  # the middle page as in 2025, the others corrected
+        [clean_text(texts[0]), clean_text(texts[1], as_in_2025=True), clean_text(texts[2])]))
+    assert rebuilt == expected and "οὐλομνην" in rebuilt and "ἀπεκρίθη" in rebuilt
+    [row] = read_report(tmp_path)
+    assert (row["status"], row["pages_replaced"], row["pages_missing"]) == ("rebuilt in part", "2", "1")
+    with open(tmp_path / "clean" / "missing_pages.csv", encoding="utf-8", newline="") as handle:
+        assert list(csv.reader(handle))[1] == ["Epica", "Omero", "u2", "404"]
+
+
+def test_a_page_that_changed_is_not_used(tmp_path, monkeypatch):
+    changed = html("Λέγει ὁ θεός. Καὶ ἀπεκρίθη ὁ λόγος.")  # not the page the 2025 text came from
+    complete, _ = archive_run(tmp_path, monkeypatch, {"Omero": ["u1"]}, {"u1": changed}, {"Omero": TONOS_2025})
+    assert complete
+    assert (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8") == TONOS_2025
+    [row] = read_report(tmp_path)
+    assert (row["status"], row["pages_not_found"], row["words_changed"]) == ("unchanged", "1", "0")
+    candidate = (tmp_path / "clean_candidates" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert candidate == "# u1\nλέγει ὁ θεός .\nκαὶ ἀπεκρίθη ὁ λόγος .\n"
+
+
+def test_a_short_page_is_used_only_where_the_2025_text_expects_it():
+    tokens_2025 = "α β γ . δ ε .".split()
+    short = html("δ ε.")
+    page_text = archive_corpus.clean_paragraphs(build_corpus.page_paragraphs(short))
+    assert page_text == ["δ ε ."]
+    tokens, [record], _ = archive_corpus.rebuild_tokens(tokens_2025, [("u", build_corpus.page_paragraphs(short), "")])
+    assert record[1] == "not found in the 2025 text" and tokens == tokens_2025
+    tokens, [record], _ = archive_corpus.rebuild_tokens("δ ε . α β γ .".split(), [("u", build_corpus.page_paragraphs(short), "")])
+    assert record[1] == "unchanged" and tokens == "δ ε . α β γ .".split()
+
+
+def test_a_rebuilt_file_is_not_downloaded_again(tmp_path, monkeypatch):
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1"]}, {"u1": TONOS_PAGE}, {"Omero": TONOS_2025})
+    assert complete and len(site.requests) == 1
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1"]}, {"u1": TONOS_PAGE}, {"Omero": TONOS_2025})
+    assert complete and site.requests == []
+
+
+def test_the_copy_served_is_told_by_the_header_or_the_url():
+    assert archive_corpus.capture_of(("https://web.archive.org/web/20251120093000id_/u", "")) == "20251120093000"
+    assert archive_corpus.capture_of(("https://web.archive.org/web/20251118id_/u",
+                                      "Thu, 20 Nov 2025 09:30:00 GMT")) == "20251120093000"
+    assert archive_corpus.capture_of(("http://www.poesialatina.it/x.html", "")) == ""  # the live site
+
+
+def test_every_file_can_be_checked_and_the_pages_kept_for_next_time(tmp_path, monkeypatch):
+    kept = tmp_path / "pages"
+    complete, site = archive_run(tmp_path, monkeypatch, {"Omero": ["u1"], "Esiodo": ["u2"]},
+                                 {"u1": TONOS_PAGE, "u2": OXIA_PAGE}, {"Omero": TONOS_2025, "Esiodo": OXIA_2025},
+                                 select="all", keep_pages=str(kept))
+    assert complete and len(site.requests) == 2  # both files, no controls needed
+    rows = {row["file"]: row for row in read_report(tmp_path)}
+    assert rows["Omero_pulito.txt"]["status"] == "rebuilt" and rows["Esiodo_pulito.txt"]["status"] == "unchanged"
+    assert (kept / "Omero" / "u1.html").read_text(encoding="utf-8") == TONOS_PAGE
+    with open(kept / archive_corpus.PAGES_INDEX, encoding="utf-8", newline="") as handle:
+        index = {row["url"]: row for row in csv.DictReader(handle)}
+    assert index["u1"]["file"] == os.path.join("Omero", "u1.html") and index["u1"]["capture"] == "20251118"
+    assert int(index["u2"]["bytes"]) == len(OXIA_PAGE.encode("utf-8"))
+
+    # the next run, with another cleaning or output folder, downloads nothing: a missing page included
+    shutil.rmtree(tmp_path / "clean")
+    authors = {"Omero": ["u1"], "Esiodo": ["u2", "u3"]}
+    complete, site = archive_run(tmp_path, monkeypatch, authors, {"u1": TONOS_PAGE, "u2": OXIA_PAGE, "u3": OXIA_PAGE},
+                                 {"Omero": TONOS_2025, "Esiodo": OXIA_2025}, scripts={"u3": [404]}, select="all",
+                                 keep_pages=str(kept))
+    assert complete and site.requests == ["https://web.archive.org/web/20251118id_/u3"]
+    with open(kept / archive_corpus.PAGES_INDEX, encoding="utf-8", newline="") as handle:
+        index = {row["url"]: row for row in csv.DictReader(handle)}
+    assert index["u3"]["file"] == "" and index["u3"]["bytes"] == "0"
+    shutil.rmtree(tmp_path / "clean")
+    complete, site = archive_run(tmp_path, monkeypatch, authors, {"u1": TONOS_PAGE, "u2": OXIA_PAGE, "u3": OXIA_PAGE},
+                                 {"Omero": TONOS_2025, "Esiodo": OXIA_2025}, scripts={"u3": [404]}, select="all",
+                                 keep_pages=str(kept))
+    assert complete and site.requests == []
+    rows = {row["file"]: row for row in read_report(tmp_path)}
+    assert (rows["Esiodo_pulito.txt"]["status"], rows["Esiodo_pulito.txt"]["pages_missing"]) == ("unchanged", "1")
+    assert rows["Omero_pulito.txt"]["status"] == "rebuilt" and rows["Omero_pulito.txt"]["captures_from"] == "20251118"
+    assert (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8") == "λέγει ὁ ἄνθρωπος .\nκαὶ ἀπεκρίθη ὁ λόγος ."
