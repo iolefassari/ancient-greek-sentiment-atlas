@@ -533,3 +533,10 @@ def test_pages_are_kept_as_they_come_and_missing_ones_asked_for_again(tmp_path, 
     with open(kept / archive_corpus.PAGES_INDEX, encoding="utf-8", newline="") as handle:
         rows = [row for row in csv.DictReader(handle) if row["url"] == "u2"]
     assert [row["file"] for row in rows] == ["", os.path.join("Omero", "u2.html")]
+
+
+def test_restored_punctuation_is_not_counted_as_changed_words():
+    old = "λέγει ὁ ἄνθρωπος . καὶ ἀπεκρθη .".split()
+    new = "λέγει · ὁ ἄνθρωπος . καὶ ἀπεκρίθη .".split()  # the ano teleia back, one vowel back
+    assert archive_corpus.count_changes(old, new) == (1, ["ἀπεκρθη -> ἀπεκρίθη"])
+    assert archive_corpus.count_changes(old, "λέγει · ὁ ἄνθρωπος . καὶ ἀπεκρθη .".split()) == (0, [])

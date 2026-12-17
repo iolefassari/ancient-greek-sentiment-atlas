@@ -67,7 +67,7 @@ REPORT = "archive_report.csv"
 PAGES = "archive_pages.csv"
 REPORT_COLUMNS = ["genre", "file", "status", "pages", "pages_replaced", "pages_unchanged",
                   "pages_missing", "pages_not_found", "captures_from", "captures_to", "words_2025",
-                  "words_now", "words_changed", "examples"]
+                  "words_now", "words_changed", "examples"]  # words_changed leaves punctuation out
 PAGE_COLUMNS = ["genre", "file", "url", "status", "capture", "words_old", "words_new",
                 "words_changed"]
 
@@ -162,15 +162,19 @@ def same_letters(tokens, others):
         unicodedata.normalize("NFC", a) == unicodedata.normalize("NFC", b) for a, b in zip(tokens, others))
 
 
+PUNCTUATION_TOKENS = {".", ",", ";", "\u00b7", "\u0387"}
+
+
 def count_changes(old, new):
     """How many words differ between two token lists, and up to three examples.
 
-    Accents are compared in the same encoding. Lists of equal length, and very long ones,
-    are compared position by position (the repair of a vowel never moves a word); others
-    with difflib.
+    Punctuation tokens are left out (the corrected cleaning keeps the ano teleia, which
+    the 2025 cleaning deleted, so they would hide the words). Accents are compared in
+    the same encoding. Lists of equal length, and very long ones, are compared position
+    by position (the repair of a vowel never moves a word); others with difflib.
     """
-    old = [unicodedata.normalize("NFC", token) for token in old]
-    new = [unicodedata.normalize("NFC", token) for token in new]
+    old = [unicodedata.normalize("NFC", token) for token in old if token not in PUNCTUATION_TOKENS]
+    new = [unicodedata.normalize("NFC", token) for token in new if token not in PUNCTUATION_TOKENS]
     if old == new:
         return 0, []
     examples = []
@@ -220,8 +224,8 @@ def rebuild_tokens(tokens_2025, pages):
             continue
         changed, found_examples = count_changes(old, new)
         examples.extend(found_examples[:3 - len(examples)])
-        records.append((url, "replaced" if changed else "unchanged", capture, len(old), len(new),
-                        changed))
+        status = "unchanged" if same_letters(old, new) else "replaced"
+        records.append((url, status, capture, len(old), len(new), changed))
         out.extend(tokens_2025[position:found])  # 2025 text no page accounted for
         out.extend(new)
         position = found + len(old)
