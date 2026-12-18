@@ -782,3 +782,16 @@ def test_latin_references_go_and_words_divided_between_lines_are_joined():
     assert copy.full[:6] == ["ὡς", "ἀριστοφάνης", "φησίν", ".", "καὶ", "λόγος"]
     assert "χαὶ" in copy.full  # a Greek word with a Latin look-alike letter is kept, in Greek
     assert "βαρύνοντ" in copy.full and "βαρύ" not in copy.full
+
+
+def test_pages_known_to_be_missing_do_not_count_as_the_site_being_down(monkeypatch):
+    # every page was found missing by an earlier run and is asked for once more: the answers
+    # "not found" are expected and say nothing about the site, however many come in a row
+    urls = [f"m{i}" for i in range(build_corpus.MAX_MISSING_IN_A_ROW + 20)]
+    site = FakeSite({url: [404] for url in urls})
+    monkeypatch.setattr(build_corpus.requests, "get", site.get)
+    missing = []
+    pages = build_corpus.download_pages(urls, delay=0, missing=missing, sleep=lambda seconds: None,
+                                        saved=lambda url: ("", "", b""))
+    assert len(pages) == len(urls) and all(paragraphs is None for _, paragraphs, _ in pages)
+    assert len(missing) == len(urls)

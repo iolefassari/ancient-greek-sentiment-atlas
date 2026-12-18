@@ -332,7 +332,8 @@ def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failur
             status = error.response.status_code if error.response is not None else error
             missing.append((url, str(status)))
             failures[0] = 0  # the site answered
-            not_found[0] += 1
+            if not missing_before:  # a page already known to be missing says nothing about the site
+                not_found[0] += 1
             if not_found[0] >= MAX_MISSING_IN_A_ROW:
                 raise SourceUnreachable(
                     f"{not_found[0]} pages in a row are reported as missing, the last {url}: "
