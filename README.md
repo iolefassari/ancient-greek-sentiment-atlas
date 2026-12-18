@@ -14,18 +14,20 @@ sentiment analysis*.
 
 > **Status, December 2026: one more run to go.** These results come from a
 > lemmatisation without Stanza's part-of-speech tagger, which the [Checks](#checks)
-> show is worth adding. A run with the tagger, on the texts as downloaded and cleaned
-> in 2025, was completed on 16 December; its figures are not published yet, for two
-> reasons. The source site, poesialatina.it, went offline in late 2025, and the 2025
-> cleaning had deleted accented vowels from 21 of the 184 author files (see [What
-> changed](#what-changed-since-the-course-report), point 1): the whole corpus is being
-> checked, page by page, against the Wayback Machine's copies of the pages, and
-> corrected where a copy reproduces the 2025 text (`atlas/archive_corpus.py`). And a
-> review of the lemmas
-> found that Latin editorial notes turned into pseudo-Greek words (`fr.` into φρ,
-> lemmatised as φρίσσω) and that the tagger mislemmatises some frequent forms; the
-> handling of both is being decided. The figures below will be replaced by those of
-> the final run.
+> show is worth adding, on the texts as downloaded and cleaned in 2025. Those texts
+> turned out to have four faults (see [What changed](#what-changed-since-the-course-report),
+> points 1, 6 and 7): the cleaning had deleted accented vowels from 21 of the 184 author
+> files; where a source page left a paragraph open, the download took the text that
+> followed it twice or more, so that about a third of the words of the 2025 texts
+> repeat a stretch found earlier in the same file; Greek text written outside the
+> paragraphs of a page was not taken; and the metrical codes of verse lines and the
+> fragment labels were turned into pseudo-Greek words. The source site, poesialatina.it, went
+> offline in late 2025, so the corpus is being built again from copies of its pages
+> only, the Wayback Machine's and the site's own package of 2017
+> (`atlas/archive_corpus.py --build raw`), which also leaves out editorial notes in
+> Latin script (`fr.` had become φρ, lemmatised as φρίσσω). A review of the lemmas found
+> that the tagger mislemmatises some frequent forms; their handling is being decided.
+> The figures below will be replaced by those of the final run.
 
 | | |
 |---|---|
@@ -38,7 +40,7 @@ sentiment analysis*.
 
 | Path | Content |
 |---|---|
-| `atlas/` | The pipeline in four steps, `build_corpus.py`, `lemmatize.py`, `analyze.py`, `plots.py`; `archive_corpus.py`, which rebuilds damaged files from the Wayback Machine; three checks, `evaluate.py`, `audit.py` and `robustness.py`; and the helpers `cleaning.py`, `lexicon.py`, `treebanks.py` |
+| `atlas/` | The pipeline in four steps, `build_corpus.py`, `lemmatize.py`, `analyze.py`, `plots.py`; `archive_corpus.py`, which builds the corpus again from copies of the source pages (the Wayback Machine's, the site's package of 2017); three checks, `evaluate.py`, `audit.py` and `robustness.py`; and the helpers `cleaning.py`, `lexicon.py`, `treebanks.py` |
 | `lexicon/` | The affective lexicon as JSON and CSV, with its own README |
 | `corpus/` | `sources.csv`, the 1,993 source pages with author and genre; `genres.csv`, the English genre labels; a README on how the genres are named. The texts themselves are not in the repository |
 | `results/` | Result tables (CSV), the record of the lemmatisation run, and figures |
@@ -71,20 +73,58 @@ and critical signs, maps the Latin and Cyrillic look-alike letters left by OCR t
 their Greek equivalents, brings the text to one Unicode normal form (NFC) and sets
 punctuation off as separate tokens.
 
-**Rebuilding from the archive** (`atlas/archive_corpus.py`). The site went offline
-before the texts could be downloaded again with the corrected cleaning, but the
-Wayback Machine holds copies of its pages. The script takes every author file,
-downloads the archive's copy of each of its pages (the one nearest to 18 November
-2025), and cleans it twice: as in 2025 and with the corrected cleaning. A page is
-used only when its text cleaned as in 2025 is found, word for word, in the 2025 file,
-and only that stretch is replaced, so the corrected cleaning restores the vowels
-deleted in 2025 and changes nothing else; a page without a copy in the archive, or
-whose copy does not reproduce the 2025 text, keeps its 2025 text and is reported
-(`checks/archive_report.csv`, `checks/archive_pages.csv`). The result is a complete
-corpus with the same genres, authors and pages as in 2025: a file in which no letter
-changes is the 2025 file byte for byte, so its lemmas need no new run. Every page is
-also saved as downloaded (`data/pages/` on the author's Drive, with the date of each
-copy), so that the corpus can be built again, with any cleaning, without the archive.
+**Rebuilding from copies of the pages** (`atlas/archive_corpus.py --build raw`). The
+site went offline before the texts could be downloaded again with the corrected
+cleaning, so every author file is built again from copies of its pages only, with one
+cleaning. For each page the script takes the Wayback Machine's copy (the one nearest to
+18 November 2025, kept on the author's Drive in `data/pages/` with its date, so that the
+corpus can be built again without the archive), or else the copy in the site's own
+package of its Greek texts, published in October 2017 and kept by the Wayback Machine
+(`testi.zip`, 1,901 pages). Of the copies of a page, the first that is the same version
+as the 2025 text is used, else the closest one. The text of a page is read whole and
+each piece once: every paragraph, as in 2025, but a paragraph that falls inside another
+left open is no longer taken twice; and the Greek text outside the paragraphs, which
+older pages keep in plain blocks and later pages in part as bare text, is taken in its
+place, while headings, the catalogue fields of the page (author, title, edition, in
+Latin), links and the centred headings of older pages are left out. Inside the paragraphs,
+markup without any Greek letter gives way to a space: the metrical codes that the site puts
+at the head of each line of lyric and dramatic verse, line numbers and notes in Latin; and
+a paragraph without any Greek letter, such as a fragment label ("fr. 97"), is left out, and so
+is a word in Latin script inside Greek text: references (fr. 366 K, FHG), Roman numerals and
+sigla. A Greek word with a stray Latin look-alike letter keeps the cleaning's mapping to Greek.
+A word divided between two lines of verse (βαρύ- / νοντ') is joined again. In papyri and
+other damaged texts, a word that a lacuna cuts off or whose letters were not read is left out
+(ἐπ[ before a gap, ]μον, τρ......), while a word restored by the editor is kept whole
+(πο]ικιλόθρο[ν', δολ[όπλοκε). A page that writes
+every final sigma as σ (in this corpus, Dionysius Thrax' *Ars grammatica* in the 2017
+package) gets ς for it, except before an elision mark (ὅσ᾽ for ὅσα).
+
+For the pages of which no copy of the site's page survives, the text comes from another
+digital edition of the same work, where one is available, and is marked as such page by
+page: Galen's from [First1KGreek](https://github.com/OpenGreekAndLatin/First1KGreek) (Kühn's
+edition, 1821–1833; TEI files of the Open Greek and Latin Project) and three orations of
+Aelius Aristides from [Perseus](https://github.com/PerseusDL/canonical-greekLit) (Dindorf's
+edition, 1829), both CC BY-SA 4.0 and taken at a fixed commit (`corpus/other_editions.csv`,
+which also records the book a page held). Headings and notes of these editions are left out,
+and their apostrophes of elision are written as the site writes them ('). For about half of
+Galen's works the poesialatina text was Kühn's too; for the others, the philosophical
+treatises among them, it came from another edition or transcription, so the text now
+differs in accents, punctuation and elisions. Thirteen of Galen's pages exist in neither collection and are left
+out; two of the three orations of Aristides were missing from the 2025 texts as well.
+
+The 2025 texts are not used as text: they serve to tell versions apart and to place each
+page in its author file. Pages are compared in a form that ignores how the accents are
+encoded, the vowels lost in 2025 and the spelling of the final sigma, by the share of
+their 30-word blocks found in the 2025 file. A passage of the 2025 file that no copy
+accounts for, mostly the pages of which no copy survives, is left out
+(`--without-copy drop`, the setting of the final run) or kept as it was
+(`--without-copy keep-2025`); either way it is listed. The reports are
+`checks/raw_report.csv` (by file), `checks/raw_pages.csv` (by page: the copy used, its
+date, the share of it found in the 2025 text, the words that were repeats in 2025 and
+the words taken from outside the paragraphs) and `checks/raw_gaps.csv`; the text left
+out is in `checks/raw_without_copy/`. An earlier mode of the same script
+(`--build splice`) only corrected the 2025 texts where a copy reproduces them; it is
+kept for comparison.
 
 ### 2. Lemmatisation
 
@@ -263,12 +303,13 @@ These matter for how far the numbers can be trusted.
   Simplicius, account for 32% of all words.
 - **One source, one canon.** All texts come from a single digital library, genre
   assignment is interpretive, and the authors are almost all men: Sappho is the only
-  woman with an author file of her own. Her file holds only the first fragments of the source page (780 words): fr. 31, 44, 94 and 96 are missing.
+  woman with an author file of her own. In the 2025 texts her file held only the first fragments of the source page (780 words), without fr. 31, 44, 94 and 96; the corpus built again from copies takes the whole page.
 - **Cleaning residue.** Speaker labels of plays and dialogues stay in the text as
   words. Latin-script words in the source pages are turned into Greek letters
   instead of being dropped, so editorial notes become pseudo-Greek words (`fr.`
-  becomes φρ, which the tagger lemmatises as φρίσσω): their handling is under
-  review. The texts are those downloaded in 2025, so the vowels deleted then (see
+  becomes φρ, which the tagger lemmatises as φρίσσω): the corpus built again leaves out
+  fragment labels, markup without Greek and words in Latin script, but an editorial note
+  written in Greek letters stays. The texts are those downloaded in 2025, so the vowels deleted then (see
   below) are still missing in the figures above.
 
 ## What changed since the course report
@@ -284,9 +325,8 @@ exactly from the 2025 files (`analyze --no-unicode-normalization`). Since then:
      71,000 words lost a vowel (ἀπεκρίθη became ἀπεκρθη), in 21 author files, most of
      them in Euclid (one word in fifteen), Galen and the New Testament. The filter is
      fixed, but the texts used here are still those of 2025. The site being offline,
-     the corpus is checked and corrected against the Wayback Machine's copies of the
-     pages (`atlas/archive_corpus.py`, see [Corpus](#1-corpus)); the other 163 files
-     have nothing to correct and stay as they are.
+     the corpus is built again from copies of the pages (`atlas/archive_corpus.py`,
+     see [Corpus](#1-corpus)).
    - *Lemmatisation.* The oxia form is unknown to Stanza. The text is now converted
      before Stanza sees it.
    - *Matching.* The lexicon uses tonos and the 2025 lemmas mixed both, so an exact
@@ -302,24 +342,47 @@ exactly from the 2025 files (`analyze --no-unicode-normalization`). Since then:
 5. **Whole-corpus rankings.** Lemma and category frequencies are counted over all
    occurrences; the report derived them from each genre's top-20 list. Lemmas with
    the same count are ordered alphabetically, so the lists are the same on every run.
+6. **Each piece of text once, and all of it.** The 2025 download took the text of
+   every paragraph (`<p>`) of a page, including the paragraphs inside it. Where a page
+   leaves a paragraph open, the paragraphs after it fall inside it, and their text was
+   taken twice or more: 12.7 million of the 35.1 million words of the 2025 texts begin
+   a 30-word stretch already met earlier in the same file. Diogenes Laertius' file has
+   1.21 million words, with passages repeated 7 to 18 times; Polyaenus' 381,180 words
+   are 72,989 once each piece is taken once. Greek text outside the paragraphs, on the
+   other hand, was not taken at all. The corpus built again from copies takes every
+   piece of text once (see [Corpus](#1-corpus)); `checks/raw_pages.csv` counts, page by
+   page, the words that were repeats in 2025.
+7. **Markup and lacunae.** The site puts a metrical code at the head of each line of lyric
+   and dramatic verse; in 2025 it was taken with the line, and the cleaning turned its
+   Latin letters into Greek ones glued to the first word: about 4,600 lines in 13 author
+   files, Sophocles, Euripides and Aeschylus among them, lost their first word
+   (κτείνω became λὶκτείνω). Fragment labels ("fr. 97") and references in Latin script
+   ("fr. 366 K", "FHG") became pseudo-Greek words, φρ among them, which the tagger
+   lemmatised as φρίσσω: 6,826 times in the 2025 texts. All are now left out, and so are the
+   words that lacunae cut off in papyri (about 19,000 words, nearly all in the lyric
+   fragments: 37% of Alcaeus' words, 28% of Sappho's); `checks/raw_pages.csv` counts them
+   page by page. Words divided between two lines of verse, about 1,500 in tragedy, comedy
+   and choral lyric, had become two pseudo-words each; they are joined again. Sappho's file, which in 2025 held 780 words of the first
+   fragments, now holds the whole page of Lobel and Page's edition.
 
 ## Running it
 
 The simplest way is Google Colab:
 [open `notebooks/final_run_2026.ipynb`](https://colab.research.google.com/github/iolefassari/ancient-greek-sentiment-atlas/blob/main/notebooks/final_run_2026.ipynb),
-choose a GPU runtime and run all cells. Its first cell chooses the texts: `TEXTS = "archive"` (the setting now) takes the
-texts as cleaned in September 2025 from the author's Google Drive, which is not public (see
-[Data and licences](#data-and-licences)), checks and corrects them against the Wayback Machine's copies of the
-pages, and lemmatises only the files that change; `TEXTS = "2025"` takes the 2025 texts as they are;
-`TEXTS = "download"` downloads the pages again from poesialatina.it with the corrected cleaning, when the site
-is online. The notebook keeps the texts and the lemmas on Google Drive, so a run
+choose a GPU runtime and run all cells. Its first cell chooses the texts: `TEXTS = "raw"` (the setting now)
+builds them again from copies of the pages, the Wayback Machine's (those kept on the author's Google Drive by the
+earlier run, which is not public: see [Data and licences](#data-and-licences)) and the site's package of 2017,
+and `WITHOUT_COPY` says whether the passages of the 2025 texts that no copy accounts for are left out (`"drop"`)
+or kept; `TEXTS = "archive"` corrects the 2025 texts where a copy reproduces them; `TEXTS = "2025"` takes the
+2025 texts as they are; `TEXTS = "download"` downloads the pages again from poesialatina.it with the corrected
+cleaning, when the site is online. The notebook keeps the texts and the lemmas on Google Drive, so a run
 that is interrupted resumes where it stopped. On your own machine:
 
 ```bash
 pip install -r requirements.txt
 
 python -m atlas.build_corpus     # 1. downloads the 1,993 pages, one second apart
-                                 #    (or atlas.archive_corpus: the 2025 texts checked against the archive)
+                                 #    (or atlas.archive_corpus --build raw: the corpus from copies of the pages)
 python -m atlas.treebanks        #    builds the form-to-lemma dictionary (needs git)
 python -m atlas.evaluate         #    check: compares the ways of lemmatising
 python -m atlas.lemmatize --dictionary data/treebank/form_lemma.tsv
@@ -344,8 +407,10 @@ dictionary, and `analyze --no-unicode-normalization`.
 The Greek texts are **not redistributed** here. `corpus/sources.csv` records where
 each one comes from, so the corpus can be rebuilt. poesialatina.it states no reuse
 licence, so please keep the delay between requests and ask its curator before
-sharing the downloaded texts. The treebanks are downloaded when needed and are not
-redistributed either.
+sharing the downloaded texts. The other digital editions named in
+`corpus/other_editions.csv` (Galen from First1KGreek, Aelius Aristides from Perseus) are
+under CC BY-SA 4.0 and are downloaded, at a fixed commit, when the corpus is built. The
+treebanks are downloaded when needed and are not redistributed either.
 
 - Code: MIT licence, see [`LICENSE`](LICENSE).
 - Lexicon and result tables: Creative Commons Attribution 4.0, see

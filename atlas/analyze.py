@@ -29,7 +29,9 @@ TOKEN = re.compile(r"\b\w+\b")  # tokens of the lemmatised corpus
 
 
 def genre_folders(root):
-    return sorted(name for name in os.listdir(root) if os.path.isdir(os.path.join(root, name)))
+    """The genre folders of `root` that hold at least one text."""
+    return sorted(name for name in os.listdir(root) if os.path.isdir(os.path.join(root, name))
+                  and any(file.endswith(".txt") for file in os.listdir(os.path.join(root, name))))
 
 
 def text_files(folder):

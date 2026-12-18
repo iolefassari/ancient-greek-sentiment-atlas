@@ -3,8 +3,12 @@
 import csv
 import os
 import shutil
+import zipfile
 from collections import Counter
 from types import SimpleNamespace
+
+import pytest
+from bs4 import BeautifulSoup
 
 from atlas import analyze, audit, evaluate, lemmatize, robustness, treebanks
 from atlas import archive_corpus, build_corpus
@@ -540,3 +544,241 @@ def test_restored_punctuation_is_not_counted_as_changed_words():
     new = "λέγει · ὁ ἄνθρωπος . καὶ ἀπεκρίθη .".split()  # the ano teleia back, one vowel back
     assert archive_corpus.count_changes(old, new) == (1, ["ἀπεκρθη -> ἀπεκρίθη"])
     assert archive_corpus.count_changes(old, "λέγει · ὁ ἄνθρωπος . καὶ ἀπεκρθη .".split()) == (0, [])
+
+
+# ---- building from copies only --------------------------------------------------------
+
+OPEN_P_PAGE = "<html><body><p>Ἄνδρα μοι ἔννεπε, Μοῦσα.\n<p>Ὃς μάλα πολλὰ πλάγχθη.</body></html>"
+
+
+def test_each_piece_of_text_is_taken_once():
+    # the first <p> is left open, so the second falls inside it: the 2025 notebook took it twice
+    assert "".join(build_corpus.page_paragraphs(OPEN_P_PAGE)).count("πολλὰ") == 2
+    pieces = build_corpus.page_text(OPEN_P_PAGE)
+    assert all(inside for _, inside in pieces)
+    assert "".join(text for text, _ in pieces).count("πολλὰ") == 1
+
+
+def test_greek_text_outside_paragraphs_is_added_and_the_rest_left_out():
+    page = ("<html><body><span id='Aut'>Libanius</span><h4>ΛΟΓΟΣ Α</h4><div id='Testo'>"
+            "Ἀρχὴ λόγου<br>δευτέρα<p>Ἐν ἀρχῇ ἦν ὁ λόγος.</p><div align='center'>Μῦθοι.</div>"
+            "<a href='x'>Indice delle opere</a><div>IX</div></div></body></html>")
+    assert build_corpus.page_text(page) == [("Ἀρχὴ λόγου δευτέρα", False), ("Ἐν ἀρχῇ ἦν ὁ λόγος.", True)]
+
+
+def test_paragraphs_inside_a_field_left_open_are_still_taken():
+    page = "<html><body><span id='Tit'>Themistio<p>Ταῦτα ἐμοὶ δοκεῖ.</p></body></html>"
+    assert build_corpus.page_text(page) == [("Ταῦτα ἐμοὶ δοκεῖ.", True)]
+
+
+def test_a_page_without_an_answer_counts_as_missing_when_giving_up(monkeypatch):
+    site = FakeSite({"u1": [200], "u2": [503]})
+    monkeypatch.setattr(build_corpus.requests, "get", site.get)
+    missing, kept = [], []
+    pages = build_corpus.download_pages(["u1", "u2"], delay=0, missing=missing, waits=(1,),
+                                        sleep=lambda seconds: None, give_up=True,
+                                        keep=lambda url, answer: kept.append(url))
+    assert [paragraphs is None for _, paragraphs, _ in pages] == [False, True]
+    assert missing == [("u2", "no answer")] and kept == ["u1"]
+
+
+def test_the_package_is_unpacked_safely_and_read_by_name(tmp_path):
+    good = tmp_path / "good.zip"
+    with zipfile.ZipFile(good, "w") as archive:
+        archive.writestr("testi/Homerus/Ilias01.html", "<p>Μῆνιν</p>")
+    archive_corpus.unpack_safely(str(good), str(tmp_path / "package"))
+    package = archive_corpus.Package(str(tmp_path / "package"))
+    assert package.get("homerus", "ILIAS01") == "<p>Μῆνιν</p>".encode("utf-8")
+    assert package.get("Homerus", "Ilias02") is None
+    (tmp_path / "package" / "testi" / "Aristoxenus").mkdir()
+    (tmp_path / "package" / "testi" / "Aristoxenus" / "Elementa_rhythmica_(lib._2).html").write_text("x")
+    package = archive_corpus.Package(str(tmp_path / "package"))  # a page the package names otherwise
+    assert package.get("Aristoxenus", "Elementa_rhythmica02") == b"x"
+    bad = tmp_path / "bad.zip"
+    with zipfile.ZipFile(bad, "w") as archive:
+        archive.writestr("../outside.html", "x")
+    with pytest.raises(ValueError):
+        archive_corpus.unpack_safely(str(bad), str(tmp_path / "elsewhere"))
+    assert not (tmp_path / "outside.html").exists()
+
+
+def raw_run(tmp_path, monkeypatch, authors, pages, texts_2025, package=None, **options):
+    """`authors` = {author: [urls]}, `pages` = {url: html} kept by the archive, `package` =
+    {url: html} in the 2017 package, `texts_2025` = {author: 2025 text}. Builds from copies."""
+    scripts = {}
+    for urls in authors.values():
+        for url in urls:
+            scripts[archive_corpus.archive_url(url, "20251118")] = [200] if url in pages else [404]
+    archived = {archive_corpus.archive_url(url, "20251118"): page for url, page in pages.items()}
+    site = FakeSite(scripts, archived)
+    monkeypatch.setattr(build_corpus.requests, "get", site.get)
+    sources = tmp_path / "sources.csv"
+    with open(sources, "w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["genre", "author", "source_folder", "page", "url"])
+        for author, urls in authors.items():
+            writer.writerows(["Epica", author, author, url, url] for url in urls)
+    old = tmp_path / "clean_2025" / "Epica"
+    old.mkdir(parents=True, exist_ok=True)
+    for author, text in texts_2025.items():
+        (old / f"{author}_pulito.txt").write_text(text, encoding="utf-8")
+    package_dir = tmp_path / "package"
+    for url, page in (package or {}).items():
+        author = next(name for name, urls in authors.items() if url in urls)
+        path = package_dir / "testi" / author / f"{url}.html"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page, encoding="utf-8")
+    complete = archive_corpus.build_raw(str(sources), str(tmp_path / "clean_2025"), str(tmp_path / "clean"),
+                                        "20251118", package_dir=str(package_dir) if package else None,
+                                        delay=0, sleep=lambda seconds: None, **options)
+    return complete, site
+
+
+T1 = "Λέγει ὁ ἄνθρωπος. Καὶ ἀπεκρίθη ὁ λόγος."  # έ ί lost in 2025
+T2 = "Μῆνιν ἄειδε θεὰ ὦ ἄνερ."
+T3 = "Οὐδὲν ὁ ποιητὴς λέγει."
+OLD_LAYOUT = "<html><body><div id='Testo'><div align='justify'>" + T2 + "</div></div></body></html>"
+TEXT_2025 = one_sentence_per_line(" ".join(clean_text(t, as_in_2025=True) for t in (T1, T2, T3)))
+
+
+def test_a_file_is_built_from_copies_only(tmp_path, monkeypatch):
+    complete, _ = raw_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2", "u3"]}, {"u1": html(T1)},
+                          {"Omero": TEXT_2025}, package={"u2": OLD_LAYOUT})
+    assert complete
+    built = (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert built == one_sentence_per_line(clean_text(T1) + " " + clean_text(T2))  # u3 has no copy
+    pages = read_report(tmp_path, archive_corpus.RAW_PAGES)
+    assert [(row["url"], row["status"], row["source"], row["used"]) for row in pages] == [
+        ("u1", "same version", "archive", "yes"), ("u2", "same version", "2017", "yes"),
+        ("u3", "no copy", "", "no")]
+    gaps = read_report(tmp_path, archive_corpus.RAW_GAPS)
+    assert [(row["after_page"], row["before_page"], row["kept"]) for row in gaps] == [("u2", "", "no")]
+    left_out = (tmp_path / "clean_without_copy" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert clean_text(T3, as_in_2025=True).split()[0] in left_out
+    report = read_report(tmp_path, archive_corpus.RAW_REPORT)[0]
+    assert (report["from_archive"], report["from_2017"], report["no_copy"]) == ("1", "1", "1")
+
+
+def test_the_2025_text_without_a_copy_can_be_kept(tmp_path, monkeypatch):
+    raw_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2", "u3"]}, {"u1": html(T1)},
+            {"Omero": TEXT_2025}, package={"u2": OLD_LAYOUT}, keep_2025=True)
+    built = (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert built == one_sentence_per_line(" ".join([clean_text(T1), clean_text(T2),
+                                                    clean_text(T3, as_in_2025=True)]))
+    assert not (tmp_path / "clean_without_copy").exists()
+
+
+def test_text_repeated_in_2025_is_taken_once_and_counted(tmp_path, monkeypatch):
+    text_2025 = one_sentence_per_line(" ".join(build_corpus.clean_paragraphs(
+        build_corpus.page_paragraphs(OPEN_P_PAGE), as_in_2025=True)))
+    raw_run(tmp_path, monkeypatch, {"Omero": ["u1"]}, {"u1": OPEN_P_PAGE}, {"Omero": text_2025})
+    built = (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert built.count("πολλὰ") == 1 and text_2025.count("πολλὰ") == 2
+    page = read_report(tmp_path, archive_corpus.RAW_PAGES)[0]
+    assert page["status"] == "same version" and int(page["words_repeated_in_2025"]) == 5  # ὃς μάλα πολλὰ πλάγχθη .
+
+
+def test_a_newer_copy_is_kept_aside_when_the_2025_text_is_kept(tmp_path, monkeypatch):
+    other = "Τὸ δὲ ἄλλο κείμενον ἐστὶν ἐντελῶς ἕτερον καὶ οὐδαμοῦ εὑρίσκεται."
+    raw_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2"]}, {"u1": html(T1), "u2": html(other)},
+            {"Omero": one_sentence_per_line(" ".join(clean_text(t, as_in_2025=True) for t in (T1, T2)))},
+            keep_2025=True)
+    built = (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert "κείμενον" not in built and clean_text(T2, as_in_2025=True).split()[0] in built
+    aside = (tmp_path / "clean_candidates" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert aside.startswith("# u2 (archive") and "κείμενον" in aside
+    pages = read_report(tmp_path, archive_corpus.RAW_PAGES)
+    assert [(row["status"], row["used"]) for row in pages] == [("same version", "yes"),
+                                                              ("not in the 2025 text", "no")]
+
+
+def test_versions_are_compared_not_encodings():
+    text_2025 = clean_text("Λέγει ὁ ἄνθρωπος τοῖς φίλοις.", as_in_2025=True).split()  # έ ί lost in 2025
+    older = html("Λ\u1f73γει ὁ ἄνθρωπος τοῖσ φίλοισ.")  # an older copy: acute as oxia, final sigma as σ
+    copy = archive_corpus.Copy("2017", "20171021", older.encode("utf-8"))
+    compared = archive_corpus.comparable(text_2025)
+    assert copy.compare(archive_corpus.gram_hashes(compared), compared) == 1.0
+    assert "τοῖσ" in copy.full  # only compared so: the text itself is not changed
+
+
+def test_a_page_without_any_final_sigma_gets_it_but_not_before_an_elision():
+    text = "Τοῖσ ποιηταῖσ ἔδοξεν, ὅσ\u1fbd ἔχουσιν. " * 12  # an old encoding: no ς anywhere
+    copy = archive_corpus.Copy("2017", "20171021", html(text).encode("utf-8"))
+    assert copy.final_sigma_written
+    assert copy.full[:5] == ["τοῖς", "ποιηταῖς", "ἔδοξεν", ",", "ὅσ\u1fbd"]  # ὅσ᾽ is ὅσα elided
+    mixed = html("Ὁ λόγος ἀνθρώπουσ " * 30)  # ς used: a σ at a word end is left as written
+    assert not archive_corpus.Copy("2017", "20171021", mixed.encode("utf-8")).final_sigma_written
+
+
+def test_a_file_without_any_copy_is_left_out_and_not_done_again(tmp_path, monkeypatch):
+    authors = {"Omero": ["u1"], "Esiodo": ["u2"]}
+    texts = {"Omero": TEXT_2025, "Esiodo": one_sentence_per_line(clean_text(T3, as_in_2025=True))}
+    raw_run(tmp_path, monkeypatch, authors, {"u1": html(T1)}, texts)
+    assert not (tmp_path / "clean" / "Epica" / "Esiodo_pulito.txt").exists()
+    report = {row["file"]: row for row in read_report(tmp_path, archive_corpus.RAW_REPORT)}
+    assert report["Esiodo_pulito.txt"]["words_now"] == "0" and report["Esiodo_pulito.txt"]["no_copy"] == "1"
+    _, site = raw_run(tmp_path, monkeypatch, authors, {"u1": html(T1)}, texts)  # a second session
+    assert site.requests == [] and len(read_report(tmp_path, archive_corpus.RAW_REPORT)) == 2
+
+
+TEI_EDITION = """<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><title>Galen</title></teiHeader><text><body>
+<div type="edition"><div type="textpart" subtype="book" n="1"><head>ΒΙΒΛΙΟΝ Α</head>
+<p>Ἐν ἀρχῇ <note>Kühn I 1</note>ἦν ὁ λόγος, <lb/>καὶ μηδ’ ὅλως.</p></div>
+<div type="textpart" subtype="book" n="2"><p>Δεύτερον βιβλίον.</p></div></div></body></text></TEI>"""
+
+
+def test_the_text_of_another_edition_is_read_without_headings_and_notes():
+    assert archive_corpus.tei_text(TEI_EDITION.encode("utf-8")) == \
+        "Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ μηδ’ ὅλως. Δεύτερον βιβλίον."
+    assert archive_corpus.tei_text(TEI_EDITION.encode("utf-8"), "2") == "Δεύτερον βιβλίον."
+
+
+def test_another_edition_is_used_only_where_no_copy_of_the_page_survives(tmp_path, monkeypatch):
+    editions = {url: dict(url=url, collection="First1KGreek", repository="x/First1KGreek", commit="abc1234def",
+                          path="data/tlg0057/tlg001/a.xml", part="1", edition="Kühn 1821-1833")
+                for url in ("u1", "u2")}
+    path = archive_corpus.edition_file(str(tmp_path / "editions"), editions["u1"])
+    os.makedirs(os.path.dirname(path))
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(TEI_EDITION)
+    raw_run(tmp_path, monkeypatch, {"Omero": ["u1", "u2"]}, {"u1": html(T1)},
+            {"Omero": one_sentence_per_line(" ".join(clean_text(t, as_in_2025=True) for t in (T1, T2)))},
+            other_editions=editions, other_editions_dir=str(tmp_path / "editions"))
+    built = (tmp_path / "clean" / "Epica" / "Omero_pulito.txt").read_text(encoding="utf-8")
+    assert built == one_sentence_per_line(clean_text(T1) + " " + clean_text("Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ μηδ' ὅλως."))
+    pages = read_report(tmp_path, archive_corpus.RAW_PAGES)
+    assert [(row["source"], row["capture"], row["layout"]) for row in pages] == [
+        ("archive", "20251118", "paragraphs"), ("First1KGreek", "Kühn 1821-1833, abc1234", "edition")]
+    assert read_report(tmp_path, archive_corpus.RAW_REPORT)[0]["from_other_editions"] == "1"
+
+
+def test_markup_without_greek_inside_a_paragraph_is_left_out():
+    page = ("<html><body><div id='Testo'><p class='fr'>fr. 1</p>"
+            "<p><span>\u00ab-\u00af2\u00b79;\u00bfD\u00c4\u00c6</span>πο]ικιλόθρο[ν' ἀθανάτ' Ἀφρόδιτα,</p>"
+            "<p><i>   5</i><span>\u00a8,\u00b0\u00b4\u00bcACÄHÈL</span>ἀλλ]ὰ τυίδ' ἔλ[θ'</p>"
+            "<p class='n1'>I</p><p>1-12 legi non possunt</p></div></body></html>")
+    pieces = build_corpus.page_text(page)
+    assert [text.split()[0] for text, _ in pieces] == ["πο]ικιλόθρο[ν'", "ἀλλ]ὰ"]  # no metrical code glued on
+    words = " ".join(build_corpus.clean_paragraphs([text for text, _ in pieces])).split()
+    assert words[0] == "ποικιλόθρον" and "φρ" not in words and "ι" not in words
+    # the 2025 notebook took the codes and the labels: the reading as in 2025 keeps them
+    as_2025 = build_corpus.text_pieces(BeautifulSoup(page, "html.parser").body, as_in_2025=True)
+    assert len(as_2025) == 5 and as_2025[1][0].startswith("\u00ab-")
+
+
+def test_words_cut_by_a_lacuna_are_left_out_and_restored_ones_kept():
+    page = html("ἐπ[          ]μον καὶ πο]ικιλόθρο[ν' Ἀφρόδιτα τρ...... δολ[όπλοκε, λίσσομαι.")
+    copy = archive_corpus.Copy("2017", "20171021", page.encode("utf-8"))
+    assert copy.full == ["καὶ", "ποικιλόθρον", "ἀφρόδιτα", "δολόπλοκε", ",", "λίσσομαι", "."]
+    assert copy.cut == 3
+    for word, cut in (("ἄκρα.]", False), ("ἀ̣νθρω[π.........", True), ("]δώσην", True), ("Δ[ί]ος", False)):
+        assert build_corpus.cut_by_lacuna(word) == cut, word
+
+
+def test_latin_references_go_and_words_divided_between_lines_are_joined():
+    page = html("ὡς Ἀριστοφάνης φησίν (fr. 217 K). καὶ λόγος xαὶ", "ἐπὶ βαρύ-", "νοντ' ἄλγεα")
+    copy = archive_corpus.Copy("2017", "20171021", page.encode("utf-8"))
+    assert "φρ" not in copy.full and "κ" not in copy.full
+    assert copy.full[:6] == ["ὡς", "ἀριστοφάνης", "φησίν", ".", "καὶ", "λόγος"]
+    assert "χαὶ" in copy.full  # a Greek word with a Latin look-alike letter is kept, in Greek
+    assert "βαρύνοντ" in copy.full and "βαρύ" not in copy.full

@@ -28,7 +28,7 @@ import time
 from collections import defaultdict
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, CData, Comment, Declaration, Doctype, NavigableString, ProcessingInstruction
 from tqdm.auto import tqdm
 
 from .cleaning import clean_text
@@ -90,6 +90,197 @@ def page_paragraphs(html):
     return [paragraph.get_text() for paragraph in container.find_all("p")] if container else []
 
 
+# The text of a page, each piece once, and what is left out outside the paragraphs
+BLOCKS = {"body", "div", "center", "blockquote", "table", "tbody", "tr", "td", "th",
+          "ul", "ol", "li", "dl", "dt", "dd", "pre", "form"}
+NOT_TEXT = {"head", "title", "h1", "h2", "h3", "h4", "h5", "h6"}
+CATALOGUE_FIELDS = {"Epoc", "GL", "Aut", "Tit", "Edit"}  # the page's record of author, work, edition
+NOT_STRINGS = (Comment, Declaration, Doctype, ProcessingInstruction, CData)
+REAL_GREEK = re.compile("[\u0370-\u03ff\u1f00-\u1fff]")
+SHORT_HEADING = 12  # words: a centred block this short, outside the paragraphs, is a heading
+
+
+# inline elements: inside a paragraph, one without any Greek letter is markup, not text
+INLINE = {"span", "i", "b", "em", "strong", "sup", "sub", "small", "big", "font", "u", "a", "tt", "abbr",
+          "cite", "q", "s", "strike"}
+
+
+def text_pieces(root, as_in_2025=False):
+    """The pieces of text under `root`, in order, each once: [(text, inside a paragraph)].
+
+    Inside paragraphs (<p>) everything is taken, as the 2025 notebook took it, except, with
+    the corrected reading (`as_in_2025=False`), what is not Greek text: an inline element
+    without any Greek letter (the metrical codes that lyric and dramatic pages put at the
+    head of a line, line numbers, notes in Latin) gives way to a space, and a paragraph
+    without any Greek letter (fragment labels such as "fr. 97", Roman numerals, Latin notes)
+    is left out. Outside the paragraphs only Greek text is taken: headings, the page's
+    catalogue fields, links, centred lines of a few words and pieces without any Greek
+    letter are left out.
+    """
+    runs = []  # [inside a paragraph, block, centred, [texts]]
+    stack = [(child, root, False, False, False) for child in reversed(list(root.children))]
+    while stack:
+        node, block, centred, in_paragraph, left_out = stack.pop()
+        if isinstance(node, NavigableString):
+            if isinstance(node, NOT_STRINGS) or (left_out and not in_paragraph):
+                continue
+            if runs and runs[-1][1] is block and runs[-1][0] == in_paragraph:
+                runs[-1][3].append(str(node))
+            else:
+                runs.append([in_paragraph, block, centred, [str(node)]])
+            continue
+        name = node.name
+        if name in ("script", "style"):
+            continue
+        if name == "br":
+            if runs and runs[-1][1] is block:
+                runs[-1][3].append(" ")
+            continue
+        if name == "p":
+            block, centred, in_paragraph, left_out = node, False, True, False
+        elif not in_paragraph:
+            if name in NOT_TEXT or name == "a" or node.get("id") in CATALOGUE_FIELDS:
+                left_out = True
+            elif name in BLOCKS:
+                align = (node.get("align") or "").lower()
+                block, centred = node, name == "center" or align == "center" or (centred and not align)
+        elif not as_in_2025 and name in INLINE and not REAL_GREEK.search(node.get_text()):
+            if runs and runs[-1][1] is block:
+                runs[-1][3].append(" ")
+            continue
+        stack.extend((child, block, centred, in_paragraph, left_out)
+                     for child in reversed(list(node.children)))
+    pieces = []
+    for in_paragraph, _, centred, texts in runs:
+        text = "".join(texts)
+        if in_paragraph:
+            if as_in_2025 or REAL_GREEK.search(text):
+                pieces.append((text, True))
+        elif REAL_GREEK.search(text) and not (centred and len(text.split()) <= SHORT_HEADING):
+            pieces.append((text, False))
+    return pieces
+
+
+def page_root(soup):
+    return soup.find("div", class_="testo") or soup.body or soup
+
+
+def page_text(html):
+    """The text of a source page in order, each piece once: [(text, inside a paragraph)].
+
+    All the text inside paragraphs (<p>) is taken, as the 2025 notebook took it, but
+    once: where a page leaves a <p> open, the paragraphs after it fall inside it, and the
+    2025 notebook took their text twice, with the paragraph that holds them and again by
+    themselves. A line break (<br>) separates words. To the paragraphs is added, in its
+    place in the page, the Greek text outside them: older pages, as in the site's package
+    of 2017, keep their text in <div> blocks, and later pages keep part of it in bare text
+    of the container. What is not Greek text is left out (see `text_pieces`).
+    """
+    return text_pieces(page_root(BeautifulSoup(html, "html.parser")))
+
+
+def read_page(html):
+    """A page read once: (its paragraphs as the 2025 notebook took them, its pieces with the
+    corrected reading, its pieces each once but otherwise as the 2025 notebook took them)."""
+    soup = BeautifulSoup(html, "html.parser")
+    root = page_root(soup)
+    try:
+        container = soup.find("div", class_="testo") or soup.body
+        paragraphs = [paragraph.get_text() for paragraph in container.find_all("p")] if container else []
+        return paragraphs, text_pieces(root), text_pieces(root, as_in_2025=True)
+    finally:
+        soup.decompose()
+
+
+# Papyri and other damaged texts, in the editions' notation: [ ] enclose what the editor restored,
+# a bracket left open towards blank space or dots marks a lacuna, and dots stand for letters not
+# read. A word that a lacuna cuts off, or that has letters not read, is not a word of the text.
+OPEN_GAP_AFTER = re.compile(r"\[(?=[\s.\u2026]|$)")
+UNREAD_LETTERS = re.compile(r"\w\.+\w|^[.\u2026]+\S|\w\.{2,}|[\[\]]\.|\.\[")
+
+
+def cut_by_lacuna(word):
+    """True if a word, in the editions' notation, is cut off by a lacuna or has letters not
+    read: ἐπ[ followed by blank space, ]μον, μα.α, ..]ρος. A word restored by the editor, as
+    πο]ικιλόθρο[ν' or δολ[όπλοκε, is whole; a full stop before a closing bracket, as at the
+    end of a sentence that an editor brackets, is punctuation."""
+    core = word.strip(",;·:!?»«\"'’()")
+    if not REAL_GREEK.search(core):
+        return False
+    if core.startswith("]") or core.endswith("[") or OPEN_GAP_AFTER.search(core):
+        return True
+    for match in re.finditer(r"\]", core):  # a closing bracket after letters not read
+        before = core[:match.start()]
+        if before.endswith("..") or (before.endswith(".") and not re.search(r"\w\.$", before)):
+            return True
+    return bool(UNREAD_LETTERS.search(core.replace(".]", "]") if re.search(r"\w\.\]", core) else core))
+
+
+def without_lacunae(text):
+    """The text without the words that lacunae cut off or whose letters were not read."""
+    return "\n".join(" ".join(word for word in line.split() if not cut_by_lacuna(word))
+                     for line in text.split("\n"))
+
+
+# Words in Latin script inside Greek text are editorial: references (fr. 366 K, FHG, ib.), Roman
+# numerals, sigla. A Greek word with a stray Latin look-alike letter has Greek letters too, and
+# keeps the cleaning's mapping of look-alikes to Greek.
+LATIN_LETTER = re.compile("[A-Za-z]")
+PUNCTUATION_AFTER_PARENTHESIS = re.compile(r"\)([.;·\u0387])$")
+
+
+def without_latin_words(text):
+    """The text without the words written in Latin script only (no Greek letter). A full stop
+    or colon after the closing parenthesis of a reference, as in (fr. 366 K)., stays."""
+    lines = []
+    for line in text.split("\n"):
+        kept = []
+        for word in line.split():
+            if REAL_GREEK.search(word) or not LATIN_LETTER.search(word):
+                kept.append(word)
+            else:
+                end = PUNCTUATION_AFTER_PARENTHESIS.search(word)
+                if end:
+                    kept.append(end.group(1))
+        lines.append(" ".join(kept))
+    return "\n".join(lines)
+
+
+DIVIDED = re.compile("[\u0370-\u03ff\u1f00-\u1fff\\]]-\\s*$")
+CONTINUED = re.compile("^\\s*[\\[\\]]?[\u0370-\u03ff\u1f00-\u1fff]")
+DIVIDED_INSIDE = re.compile("([\u0370-\u03ff\u1f00-\u1fff\\]])-\\s+(?=[\\[\\]]?[\u0370-\u03ff\u1f00-\u1fff])")
+
+
+def join_divided_words(pieces):
+    """Pieces with the words divided between two lines of verse joined again: a line that
+    ends in βαρύ- and the next that begins with νοντ' give βαρύνοντ'."""
+    out = []
+    for text, inside in pieces:
+        text = DIVIDED_INSIDE.sub(r"\1", text)
+        if out and out[-1][1] == inside and DIVIDED.search(out[-1][0]) and CONTINUED.match(text):
+            out[-1] = (out[-1][0].rstrip()[:-1] + text.lstrip(), inside)
+        else:
+            out.append((text, inside))
+    return out
+
+
+# A few pages, in older encodings, write every word-final sigma as σ (no ς anywhere)
+WORD_END_SIGMA = re.compile("σ(?![\\w\u1fbd\u1fbf\u0384'\u2019\u02bc])")  # σ ending a word, not before an elision mark
+MIN_WORD_END_SIGMAS = 20
+
+
+def writes_no_final_sigma(text):
+    """True if a page writes the word-final sigma as σ throughout: many σ at a word end and
+    hardly any ς. A σ before an elision mark (ὅσ᾽ for ὅσα) is not at the end of its word."""
+    ends = len(WORD_END_SIGMA.findall(text))
+    return ends >= MIN_WORD_END_SIGMAS and text.count("ς") < 0.1 * ends
+
+
+def write_final_sigma(text):
+    """Write ς for every σ that ends a word (not before an elision mark)."""
+    return WORD_END_SIGMA.sub("ς", text)
+
+
 def clean_paragraphs(paragraphs, as_in_2025=False):
     """Clean the paragraphs of a page and keep those with Greek text, in order."""
     cleaned = [clean_text(paragraph, as_in_2025=as_in_2025) for paragraph in paragraphs]
@@ -98,7 +289,7 @@ def clean_paragraphs(paragraphs, as_in_2025=False):
 
 def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failures=None,
                    missing=None, waits=RETRY_WAITS, sleep=time.sleep, not_found=None, via=None,
-                   saved=None, keep=None):
+                   saved=None, keep=None, give_up=False):
     """Download the pages of one author; return [(url, paragraphs, answer)] in order.
 
     `paragraphs` is None for a page the site reports as missing; `answer` is (the URL
@@ -110,7 +301,10 @@ def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failur
     downloading; empty bytes mean the earlier run found the page missing, and the page
     is asked for again, but counts as missing if the request gets no answer. `keep`, if
     given, is called with (url, answer) as soon as a page is downloaded or found
-    missing, so that nothing is lost if a later page of the author fails.
+    missing, so that nothing is lost if a later page of the author fails. With
+    `give_up`, a page that still gets no answer after the retries is returned as
+    missing ("no answer"), and not kept as such, instead of leaving the author for a
+    later run.
 
     `failures` counts the pages in a row that could not be downloaded, across authors
     (a one-item list, so that the count outlives the call); at `MAX_FAILURES_IN_A_ROW`
@@ -159,6 +353,11 @@ def download_pages(urls, delay=1.0, user_agent="Mozilla/5.0", timeout=20, failur
                 raise SourceUnreachable(
                     f"{failures[0]} pages in a row could not be downloaded, the last {error}; "
                     "the site does not answer") from error
+            if give_up:
+                print(f"  no answer for {url}: counted as missing in this run ({error})")
+                missing.append((url, "no answer"))
+                pages.append((url, None, ("", "", b"")))
+                continue
             print(f"  no answer for {url}, author left for the next run ({error})")
             failed.append(url)
             continue

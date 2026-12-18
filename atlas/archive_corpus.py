@@ -39,6 +39,7 @@ then be built again, with any cleaning, offline.
 """
 
 import argparse
+import collections
 import csv
 import difflib
 import hashlib
@@ -47,13 +48,16 @@ import re
 import shutil
 import time
 import unicodedata
+import zipfile
 from email.utils import parsedate_to_datetime
 
 from tqdm.auto import tqdm
 
 from .analyze import author_name
 from .build_corpus import (MISSING_PAGES, SourceUnreachable, TemporaryFailure, clean_paragraphs,
-                           download_pages, one_sentence_per_line, read_sources, record_missing)
+                           download_pages, fetch, one_sentence_per_line, page_paragraphs, page_text,
+                           join_divided_words, read_page, read_sources, record_missing, without_lacunae,
+                           without_latin_words, write_final_sigma, writes_no_final_sigma)
 
 # id_ asks for the page as archived, without the Wayback Machine's own toolbar and links.
 WAYBACK = "https://web.archive.org/web/{timestamp}id_/{url}"
@@ -145,13 +149,14 @@ def find(tokens, part, start):
     if not part:
         return start
     first, length = part[0], len(part)
+    prefix = min(8, length)  # a few words first: cheap to compare, and they rule out most places
     position = start
     while True:
         try:
             position = tokens.index(first, position)
         except ValueError:
             return None
-        if tokens[position:position + length] == part:
+        if tokens[position:position + prefix] == part[:prefix] and tokens[position:position + length] == part:
             return position
         position += 1
 
@@ -233,8 +238,350 @@ def rebuild_tokens(tokens_2025, pages):
     return out, records, examples
 
 
+# ---- building the corpus from copies of the pages only ------------------------------
+
+GRAM = 30            # words in a block, for comparing a copy with the 2025 text
+SAME_VERSION = 0.95  # share of a copy's blocks found in the 2025 text for "the same version"
+RAW_REPORT = "raw_report.csv"
+RAW_PAGES = "raw_pages.csv"
+RAW_GAPS = "raw_gaps.csv"
+RAW_REPORT_COLUMNS = ["genre", "file", "pages", "same_version", "different_version", "no_copy",
+                      "from_archive", "from_2017", "from_other_editions", "words_2025", "words_now",
+                      "words_outside_paragraphs", "words_repeated_in_2025", "words_cut_by_lacunae",
+                      "words_2025_only", "words_2025_only_kept"]
+RAW_PAGE_COLUMNS = ["genre", "file", "url", "status", "source", "capture", "layout", "words",
+                    "words_outside_paragraphs", "words_repeated_in_2025", "words_cut_by_lacunae",
+                    "share_in_2025", "used", "final_sigma_written", "other_copies"]
+RAW_GAP_COLUMNS = ["genre", "file", "after_page", "before_page", "words", "kept", "begins"]
+
+
+LOST_IN_2025 = re.compile("[\u03ac\u03ad\u03ae\u03af\u0390\u03b0]")  # ά έ ή ί ΐ ΰ as tonos
+ELISION_MARKS = re.compile("[\u1fbd\u1fbf\u2019\u02bc']")
+
+
+def comparable(tokens):
+    """The tokens in a form that tells versions apart, not encodings: accents in one encoding
+    (NFC), the six accented vowels that the 2025 cleaning lost removed on both sides, no elision
+    mark, and a word-final σ written ς. Used only to compare and place pages, never written out."""
+    out = []
+    for token in tokens:
+        token = ELISION_MARKS.sub("", LOST_IN_2025.sub("", unicodedata.normalize("NFC", token)))
+        out.append(token[:-1] + "ς" if token.endswith("σ") else token)
+    return out
+
+
+def gram_hashes(tokens):
+    """The 30-word blocks of a text, hashed, for fast look-up."""
+    return {hash(tuple(tokens[i:i + GRAM])) for i in range(len(tokens) - GRAM + 1)}
+
+
+def blocks_of(tokens):
+    """A text's 30-word blocks one after the other, and one more ending with its last word."""
+    blocks = [tokens[i:i + GRAM] for i in range(0, len(tokens) - GRAM + 1, GRAM)]
+    if len(tokens) >= GRAM and len(tokens) % GRAM:
+        blocks.append(tokens[-GRAM:])
+    return blocks
+
+
+def share_in(tokens, hashes, tokens_2025):
+    """Share of a copy's 30-word blocks found in the 2025 text (a short copy: found or not)."""
+    if not tokens:
+        return 0.0
+    if len(tokens) < GRAM:
+        return 1.0 if find(tokens_2025, tokens, 0) is not None else 0.0
+    blocks = blocks_of(tokens)
+    return sum(1 for block in blocks if hash(tuple(block)) in hashes) / len(blocks)
+
+
+class Copy:
+    """One copy of a page, read: its text as the 2025 notebook would have taken it (in the form
+    that compares versions), and its text in full, each piece once, with the corrected cleaning."""
+
+    def __init__(self, source, capture, html=None, paragraphs=None, pieces=None):
+        """A page of the site (`html`, with its `paragraphs` if already read), or the text of
+        another digital edition of the same work (`pieces`: [(text, True)])."""
+        self.source, self.capture, self.share = source, capture, 0.0
+        if pieces is None:
+            paragraphs, pieces, pieces_2025 = read_page(html)  # `paragraphs` given: the same, read again
+        else:
+            paragraphs, pieces_2025 = [], []  # not a page of the site: nothing the 2025 notebook took
+        paragraphs_2025 = " ".join(clean_paragraphs(paragraphs, as_in_2025=True)).split()
+        self.paragraphs_2025 = comparable(paragraphs_2025)
+        self.final_sigma_written = writes_no_final_sigma(" ".join(text for text, _ in pieces))
+        self.full_2025 = comparable(" ".join(clean_paragraphs([text for text, _ in pieces],
+                                                              as_in_2025=True)).split())
+        self.full, inside, outside, self.cut = [], 0, 0, 0
+        for text, in_paragraph in join_divided_words(pieces):
+            text = without_latin_words(text)  # references, Roman numerals and sigla in Latin script
+            whole = len(text.split())
+            text = without_lacunae(text)  # words that a lacuna cut off, or with letters not read
+            self.cut += whole - len(text.split())
+            if self.final_sigma_written:
+                text = write_final_sigma(text)
+            words = " ".join(clean_paragraphs([text])).split()
+            self.full.extend(words)
+            if in_paragraph:
+                inside += len(words)
+            else:
+                outside += len(words)
+        # "blocks": an older page without paragraphs; "mixed": paragraphs and text outside them, which
+        # the 2025 notebook did not take (counted in `outside`)
+        self.layout = ("edition" if not paragraphs and all(inside for _, inside in pieces) and html is None
+                       else "blocks" if not inside else "mixed" if outside else "paragraphs")
+        self.outside = outside if inside else 0
+        once = " ".join(clean_paragraphs([text for text, inside in pieces_2025 if inside], as_in_2025=True)).split()
+        self.repeated_2025 = max(0, len(paragraphs_2025) - len(once))
+
+    def compare(self, hashes, tokens_2025):
+        """How far this copy reproduces the 2025 text: the paragraphs the 2025 notebook would
+        have taken, where the page has them, otherwise the whole page."""
+        reference = self.paragraphs_2025 if self.paragraphs_2025 else self.full_2025
+        self.share = share_in(reference, hashes, tokens_2025)
+        return self.share
+
+
+def choose_copy(copies, hashes, tokens_2025):
+    """The first copy that is the same version as the 2025 text, else the closest one.
+
+    `copies` may be a generator, so that a later source is read only when needed. Returns
+    (the copy chosen or None, every copy read)."""
+    best, read = None, []
+    for copy in copies:
+        read.append(copy)
+        if not copy.full:
+            continue
+        if copy.compare(hashes, tokens_2025) >= SAME_VERSION:
+            return copy, read
+        if best is None or copy.share > best.share:
+            best = copy
+    return best, read
+
+
+def locate(tokens_2025, copy, position, hashes=None):
+    """Where the copy's text lies in the 2025 text, at or after `position`: (start, end), or
+    None. Exactly, when the copy's text as the 2025 notebook would have taken it is found
+    whole there (a short text only where the 2025 text expects it); otherwise between the
+    first and the last of its 30-word blocks found there. `hashes`, the 30-word blocks of the
+    2025 text (`gram_hashes`), spares the search for blocks that are not there at all."""
+    tokens = copy.paragraphs_2025 or copy.full_2025
+    if not tokens:
+        return None
+    if tokens_2025[position:position + len(tokens)] == tokens:
+        return position, position + len(tokens)
+    if len(tokens) >= MIN_MATCH and (hashes is None or copy.share >= 1.0):
+        found = find(tokens_2025, tokens, position)  # found whole only if every block is there
+        if found is not None:
+            return found, found + len(tokens)
+    present = [block for block in blocks_of(tokens) if hashes is None or hash(tuple(block)) in hashes]
+    first = last = None
+    for block in present[:40]:
+        first = find(tokens_2025, block, position)
+        if first is not None:
+            break
+    if first is None:
+        return None
+    for block in reversed(present[-40:]):
+        last = find(tokens_2025, block, first)
+        if last is not None:
+            return first, last + GRAM
+    return first, first + GRAM
+
+
+def build_from_copies(tokens_2025, pages, keep_2025, compared_2025=None, hashes=None):
+    """The text of an author file from copies of its pages only.
+
+    `pages` holds (url, chosen Copy or None, every Copy read) in order. Text of the 2025
+    file that no copy accounts for, which includes the pages that have no copy, is kept in
+    place when `keep_2025`, and dropped otherwise; either way it is returned as a gap. A
+    copy whose text cannot be placed in the 2025 text is used when the 2025 text is
+    dropped; when it is kept, the copy is set aside instead, so that the same page is not
+    there twice in two versions. `compared_2025` is the 2025 text in the form that compares
+    versions (made here if not given). Returns the tokens, the page records, the gaps as
+    (after url, before url, words) and the copies set aside as (url, Copy).
+    """
+    if compared_2025 is None:
+        compared_2025 = comparable(tokens_2025)
+    out, records, gaps, set_aside = [], [], [], []
+    position, previous = 0, ""
+
+    def gap(until, before):
+        if until > position:
+            words = tokens_2025[position:until]
+            gaps.append((previous, before, words))
+            if keep_2025:
+                out.extend(words)
+
+    for url, copy, read in pages:
+        others = "; ".join(f"{other.source} {other.capture} {other.share:.3f}"
+                           for other in read if other is not copy)
+        if copy is None:
+            records.append((url, "no copy", "", "", "", 0, 0, 0, 0, "", "no", "", others))
+            continue
+        place = locate(compared_2025, copy, position, hashes)
+        if place is not None:
+            gap(place[0], url)
+            position = max(position, place[1])
+            status = "same version" if copy.share >= SAME_VERSION else "different version"
+        else:
+            status = "not in the 2025 text"
+        used = place is not None or not keep_2025
+        if used:
+            out.extend(copy.full)
+            previous = url
+        else:
+            set_aside.append((url, copy))
+        records.append((url, status, copy.source, copy.capture, copy.layout, len(copy.full),
+                        copy.outside, copy.repeated_2025, copy.cut, round(copy.share, 3),
+                        "yes" if used else "no", "yes" if copy.final_sigma_written else "no", others))
+    gap(len(tokens_2025), "")
+    return out, records, gaps, set_aside
+
+
 PAGES_INDEX = "pages_index.csv"
 INDEX_COLUMNS = ["url", "file", "capture", "final_url", "memento", "bytes", "sha256"]
+
+# The site's own package of its Greek texts, published in October 2017 and kept by the
+# Wayback Machine: the second source of the pages, after the archive's copies of them.
+PACKAGE_URL = "http://www.poesialatina.it/_ns/Greek/testi.zip"
+PACKAGE_TIMESTAMP = "20171021093602"
+PACKAGE_CAPTURE = "20171021"
+
+
+def unpack_safely(zip_path, folder):
+    """Unpack a zip archive into `folder`, refusing paths that would leave it and links."""
+    folder = os.path.realpath(folder)
+    with zipfile.ZipFile(zip_path) as archive:
+        for info in archive.infolist():
+            target = os.path.realpath(os.path.join(folder, info.filename))
+            if not (target == folder or target.startswith(folder + os.sep)):
+                raise ValueError(f"{zip_path}: {info.filename} would be unpacked outside {folder}")
+            if (info.external_attr >> 16) & 0o170000 == 0o120000:
+                continue  # a symbolic link: not unpacked
+            archive.extract(info, folder)
+
+
+def fetch_package(folder, user_agent="Mozilla/5.0", timeout=120, waits=ARCHIVE_WAITS, sleep=time.sleep):
+    """Download the 2017 package from the Wayback Machine into `folder` and unpack it, once."""
+    done = os.path.join(folder, "unpacked.txt")
+    if os.path.exists(done):
+        return
+    os.makedirs(folder, exist_ok=True)
+    zip_path = os.path.join(folder, "testi.zip")
+    if not os.path.exists(zip_path):
+        url = archive_url(PACKAGE_URL, PACKAGE_TIMESTAMP)
+        print(f"Downloading the site's package of 2017: {url}")
+        response = fetch(url, user_agent, timeout, waits, sleep)
+        with open(zip_path + ".part", "wb") as handle:
+            handle.write(response.content)
+        os.replace(zip_path + ".part", zip_path)
+    unpack_safely(zip_path, folder)
+    with open(done, "w", encoding="utf-8") as handle:
+        handle.write(f"{PACKAGE_URL} as archived on {PACKAGE_TIMESTAMP}\n")
+
+
+# pages that the 2017 package names otherwise: (folder, page in the sources) -> page in the package
+PACKAGE_NAMES = {("aristoxenus", "elementa_rhythmica02"): "Elementa_rhythmica_(lib._2)"}
+
+
+class Package:
+    """The pages of the 2017 package, by folder and page name (case ignored)."""
+
+    def __init__(self, folder):
+        root = os.path.join(folder, "testi")
+        self.pages = {}
+        if os.path.isdir(root):
+            for sub in os.listdir(root):
+                path = os.path.join(root, sub)
+                if os.path.isdir(path):
+                    for name in os.listdir(path):
+                        stem, extension = os.path.splitext(name)
+                        if extension.lower() in (".html", ".htm"):
+                            self.pages[(sub.lower(), stem.lower())] = os.path.join(path, name)
+
+    def get(self, source_folder, page):
+        page = PACKAGE_NAMES.get((source_folder.lower(), page.lower()), page)
+        path = self.pages.get((source_folder.lower(), page.lower()))
+        if path is None:
+            return None
+        with open(path, "rb") as handle:
+            return handle.read()
+
+
+# Other digital editions of works of which no copy of the site's page survives (Galen from
+# First1KGreek, Aelius Aristides from Perseus): `corpus/other_editions.csv` names, for each such
+# page, the TEI file of the same work at a fixed commit and, if the page held one book, the book.
+OTHER_EDITIONS = os.path.join("corpus", "other_editions.csv")
+RAW_GITHUB = "https://raw.githubusercontent.com/{repository}/{commit}/{path}"
+TEI = "{http://www.tei-c.org/ns/1.0}"
+TEI_LEFT_OUT = {"head", "note", "bibl", "label", "ref", "gap", "teiHeader"}
+
+
+def read_other_editions(path):
+    """{url: row} of the table of other editions."""
+    if not path or not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8", newline="") as handle:
+        return {row["url"]: row for row in csv.DictReader(handle)}
+
+
+def edition_file(folder, row):
+    return os.path.join(folder, row["repository"], row["commit"][:12], row["path"])
+
+
+def fetch_other_editions(table, folder, user_agent="Mozilla/5.0", timeout=120, waits=ARCHIVE_WAITS,
+                         sleep=time.sleep):
+    """Download, once, every TEI file that the table names, at its commit."""
+    for row in {edition_file(folder, row): row for row in table.values()}.values():
+        target = edition_file(folder, row)
+        if os.path.exists(target):
+            continue
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        response = fetch(RAW_GITHUB.format(**row), user_agent, timeout, waits, sleep)
+        with open(target + ".part", "wb") as handle:
+            handle.write(response.content)
+        os.replace(target + ".part", target)
+
+
+def tei_text(xml, part=""):
+    """The Greek text of a TEI edition (of one book, if `part` names it): every text node of the
+    edition, with headings, notes, bibliographic references and gaps left out."""
+    import xml.etree.ElementTree as ElementTree
+    root = ElementTree.fromstring(xml)
+    edition = next(div for div in root.iter(f"{TEI}div") if div.get("type") == "edition")
+    if part:
+        edition = next(div for div in edition.iter(f"{TEI}div")
+                       if div.get("subtype") == "book" and div.get("n") == part)
+    out = []
+    stack = [(edition, False)]  # (node, its text done): no recursion, however deep the edition
+    while stack:
+        node, done = stack.pop()
+        tag = node.tag.replace(TEI, "") if isinstance(node.tag, str) else ""
+        if done:
+            if node is not edition and node.tail:
+                out.append(node.tail)
+            continue
+        if tag in TEI_LEFT_OUT:
+            if node.tail:
+                out.append(node.tail)
+            continue
+        if node.text:
+            out.append(node.text)
+        stack.append((node, True))
+        stack.extend((child, False) for child in reversed(list(node)))
+    return " ".join(" ".join(out).split())
+
+
+# the elision mark as the site writes it (the plain apostrophe, which the cleaning drops), for the
+# apostrophes of other editions after a Greek letter
+EDITION_APOSTROPHE = re.compile("(?<=[\u0370-\u03ff\u1f00-\u1fff])[\u2019\u02bc\u1fbd](?=\\s|$)")
+
+
+def other_edition_copy(row, folder):
+    """The text of the other edition that the table names for a page, as a Copy."""
+    with open(edition_file(folder, row), "rb") as handle:
+        text = tei_text(handle.read(), row.get("part", ""))
+    text = EDITION_APOSTROPHE.sub("'", text)
+    return Copy(row["collection"], f"{row['edition']}, {row['commit'][:7]}", pieces=[(text, True)])
 
 
 def read_page_files(sources_csv):
@@ -397,6 +744,139 @@ def rebuild(sources_csv, texts_2025, out_dir, timestamp, select="tonos", also=()
     return True
 
 
+def read_page_info(sources_csv):
+    """{url: (source folder, page)} as listed in the sources."""
+    with open(sources_csv, encoding="utf-8", newline="") as handle:
+        return {row["url"]: (row["source_folder"], row["page"]) for row in csv.DictReader(handle)}
+
+
+def build_raw(sources_csv, texts_2025, out_dir, timestamp, package_dir=None, keep_2025=False,
+              delay=2.0, user_agent="Mozilla/5.0", timeout=60, waits=ARCHIVE_WAITS, sleep=time.sleep,
+              keep_pages=None, other_editions=None, other_editions_dir=None):
+    """Build every author file from copies of its pages only; return False if the run stopped.
+
+    The copies are the Wayback Machine's (kept in `keep_pages`, downloaded when not kept yet)
+    and, when `package_dir` is given, the site's package of 2017. For each page the first
+    copy that is the same version as the 2025 text is used, else the closest one; its text
+    is read whole, each piece once, and cleaned with the corrected cleaning. The 2025 text
+    is only compared, to tell versions apart and to place the pages, except for the text
+    that no copy accounts for (the pages without any copy above all): kept in place when
+    `keep_2025`, left out otherwise. Either way it is listed in raw_gaps.csv, and when it is
+    left out it is written to `<out_dir>_without_copy`; copies that differ from the 2025
+    text so far that they cannot be placed in it go to `<out_dir>_candidates` when the 2025
+    text is kept. A page of which no copy of the site's page survives is taken, where
+    `other_editions` (a table, see `read_other_editions`) names one, from another digital
+    edition of the same work, kept in `other_editions_dir`.
+    """
+    sources = read_sources(sources_csv)
+    info = read_page_info(sources_csv)
+    files = texts_in(texts_2025)
+    for genre, name in files:
+        if (genre, author_name(name)) not in sources:
+            raise ValueError(f"{genre}/{name} is not in {sources_csv}")
+    kept = KeptPages(keep_pages, sources_csv) if keep_pages else None
+    package = Package(package_dir) if package_dir else None
+    editions = other_editions or {}
+    print(f"{len(files)} files from copies of their pages: the Wayback Machine's"
+          + (f", then the site's package of 2017 ({len(package.pages)} pages)" if package else "")
+          + (f", and for {len(editions)} pages of which no copy survives, other digital editions"
+             if editions else "")
+          + ("; the 2025 text without any copy is kept" if keep_2025
+             else "; the 2025 text without any copy is left out"))
+
+    def copies_of(url, paragraphs, answer):
+        found = False
+        if answer and answer[2]:
+            found = True
+            yield Copy("archive", capture_of(answer), answer[2], paragraphs)
+        if package is not None:
+            html = package.get(*info[url])
+            if html is not None:
+                found = True
+                yield Copy("2017", PACKAGE_CAPTURE, html)
+        if not found and url in editions:
+            yield other_edition_copy(editions[url], other_editions_dir)
+
+    # a file is done once its row is in the report (written last); a file left without any
+    # text is not written at all: no copy of any of its pages survives
+    done = {}
+    report_path = os.path.join(out_dir, RAW_REPORT)
+    if os.path.exists(report_path):
+        with open(report_path, encoding="utf-8", newline="") as handle:
+            done = {(row["genre"], row["file"]): int(row["words_now"]) for row in csv.DictReader(handle)}
+    failures, not_found = [0], [0]
+    for genre, name in tqdm(files, desc="Files"):
+        target = os.path.join(out_dir, genre, name)
+        if (genre, name) in done and (os.path.exists(target) or not done[genre, name]):
+            continue
+        urls = sources[genre, author_name(name)]
+        missing = []
+        try:
+            pages = download_pages(urls, delay=delay, user_agent=user_agent, timeout=timeout,
+                                   failures=failures, missing=missing, waits=waits, sleep=sleep,
+                                   not_found=not_found, via=lambda url: archive_url(url, timestamp),
+                                   saved=kept.get if kept else None, keep=kept.put if kept else None,
+                                   give_up=True)
+        except SourceUnreachable as error:
+            print(f"\nThe run stopped: {error}. Nothing is lost: run the command again "
+                  "later and it resumes from this file.")
+            return False
+
+        tokens_2025 = read_text(texts_2025, genre, name).split()
+        compared_2025 = comparable(tokens_2025)
+        hashes = gram_hashes(compared_2025)
+        chosen = [(url, *choose_copy(copies_of(url, paragraphs, answer), hashes, compared_2025))
+                  for url, paragraphs, answer in pages]
+        tokens, records, gaps, set_aside = build_from_copies(tokens_2025, chosen, keep_2025, compared_2025, hashes)
+        del hashes
+
+        if not tokens:
+            print(f"{genre} | {name}: no copy of any of its pages: left out of the corpus")
+        elif same_letters(tokens, tokens_2025):
+            copy_file(os.path.join(texts_2025, genre, name), target)  # the same words: lemmas reusable
+        else:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target + ".part", "w", encoding="utf-8") as handle:
+                handle.write(one_sentence_per_line(" ".join(tokens)))
+            os.replace(target + ".part", target)
+        for folder, parts in ((out_dir + "_candidates", [(f"# {url} ({copy.source} {copy.capture}, "
+                                                          f"share in 2025 {copy.share:.3f})", copy.full)
+                                                         for url, copy in set_aside]),
+                              (out_dir + "_without_copy", [] if keep_2025 else
+                               [(f"# after {after or 'the start'}, before {before or 'the end'}", words)
+                                for after, before, words in gaps])):
+            if parts:
+                path = os.path.join(folder, genre, name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as handle:
+                    for header, words in parts:
+                        handle.write(header + "\n" + one_sentence_per_line(" ".join(words)) + "\n")
+        if missing:
+            record_missing(out_dir, genre, author_name(name), missing)
+
+        count = collections.Counter(record[1] for record in records)
+        used = collections.Counter(record[2] for record in records if record[10] == "yes")
+        used["other editions"] = sum(n for source, n in used.items() if source not in ("archive", "2017"))
+        gap_words = sum(len(words) for _, _, words in gaps)
+        write_rows(os.path.join(out_dir, RAW_PAGES), RAW_PAGE_COLUMNS,
+                   [(genre, name, *record) for record in records])
+        if gaps:
+            write_rows(os.path.join(out_dir, RAW_GAPS), RAW_GAP_COLUMNS,
+                       [(genre, name, after, before, len(words), "yes" if keep_2025 else "no",
+                         " ".join(words[:12])) for after, before, words in gaps])
+        different = count["different version"] + count["not in the 2025 text"]
+        write_rows(os.path.join(out_dir, RAW_REPORT), RAW_REPORT_COLUMNS, [(
+            genre, name, len(records), count["same version"], different, count["no copy"],
+            used["archive"], used["2017"], used["other editions"], len(tokens_2025), len(tokens),
+            sum(record[6] for record in records), sum(record[7] for record in records),
+            sum(record[8] for record in records), gap_words, gap_words if keep_2025 else 0)])
+        print(f"{genre} | {name}: {count['same version']} pages the same version as in 2025, "
+              f"{different} different, {count['no copy']} without a copy; "
+              f"{gap_words} words of the 2025 text without a copy"
+              + (" (kept)" if keep_2025 else " (left out)" if gap_words else ""))
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--sources", default="corpus/sources.csv")
@@ -415,10 +895,33 @@ def main():
     parser.add_argument("--user-agent", default="Mozilla/5.0")
     parser.add_argument("--keep-pages", metavar="FOLDER",
                         help="save every page as downloaded here, and read it from here next time")
+    parser.add_argument("--build", choices=["splice", "raw"], default="splice",
+                        help="splice: correct the 2025 texts where a copy reproduces them (default); "
+                             "raw: build every file from copies of its pages only")
+    parser.add_argument("--package", metavar="FOLDER",
+                        help="with --build raw: the site's package of 2017, downloaded here if missing")
+    parser.add_argument("--other-editions", metavar="CSV", default=OTHER_EDITIONS,
+                        help="with --build raw: other digital editions for pages of which no copy survives")
+    parser.add_argument("--other-editions-dir", metavar="FOLDER", default=os.path.join("data", "other_editions"),
+                        help="with --build raw: where the files of the other editions are downloaded")
+    parser.add_argument("--without-copy", choices=["drop", "keep-2025"], default="drop",
+                        help="with --build raw: the 2025 text that no copy accounts for is left out "
+                             "(default) or kept in place")
     args = parser.parse_args()
-    complete = rebuild(args.sources, args.texts_2025, args.out, args.timestamp, select=args.select,
-                       also=args.also, controls=args.controls, delay=args.delay,
-                       user_agent=args.user_agent, keep_pages=args.keep_pages)
+    if args.build == "raw":
+        if args.package:
+            fetch_package(args.package, user_agent=args.user_agent)
+        editions = read_other_editions(args.other_editions)
+        if editions:
+            fetch_other_editions(editions, args.other_editions_dir, user_agent=args.user_agent)
+        complete = build_raw(args.sources, args.texts_2025, args.out, args.timestamp,
+                             package_dir=args.package, keep_2025=args.without_copy == "keep-2025",
+                             delay=args.delay, user_agent=args.user_agent, keep_pages=args.keep_pages,
+                             other_editions=editions, other_editions_dir=args.other_editions_dir)
+    else:
+        complete = rebuild(args.sources, args.texts_2025, args.out, args.timestamp, select=args.select,
+                           also=args.also, controls=args.controls, delay=args.delay,
+                           user_agent=args.user_agent, keep_pages=args.keep_pages)
     raise SystemExit(0 if complete else 1)
 
 
